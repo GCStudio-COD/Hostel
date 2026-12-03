@@ -27,6 +27,8 @@ export interface ResidentProfile {
   phone: string;
   roomNumber: string;
   status: string;
+  email?: string;
+  hostelName?: string;
 }
 
 export interface WhatsAppConfig {
@@ -852,7 +854,8 @@ function extractRoomNumber(record: Record<string, unknown>): string {
 }
 
 /**
- * Strictly checks whether a mobile number belongs to a registered resident in the backend.
+ * Strictly checks whether a mobile number belongs to a registered resident in the NestJS backend
+ * (https://dashboard.nooklivings.com/api/admin/residents/data + /api/admissions).
  * Fail-closed: if the resident does not exist or the backend is unreachable, login is blocked.
  */
 export async function lookupRegisteredResident(
@@ -860,15 +863,15 @@ export async function lookupRegisteredResident(
   displayPhone: string
 ): Promise<ResidentLookupResult> {
   const backendBase = getBackendApiBaseUrl();
-  const last10 = normalizedPhone.slice(-10);
-  const encodedSearch = encodeURIComponent(last10);
   const authHeader = process.env.BACKEND_API_KEY?.trim()
     ? { Authorization: `Bearer ${process.env.BACKEND_API_KEY.trim()}` }
     : undefined;
 
-  const fetchJson = async (url: string): Promise<{ reached: boolean; ok: boolean; status: number; data: unknown }> => {
+  const fetchJson = async (
+    url: string
+  ): Promise<{ reached: boolean; ok: boolean; status: number; data: unknown }> => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), 7000);
     try {
       const res = await fetch(url, {
         signal: controller.signal,
@@ -894,87 +897,48 @@ export async function lookupRegisteredResident(
   let sawAuthError = false;
   let pendingOrInactiveReason: string | null = null;
 
-  // 1. Check /residents (or custom BACKEND_RESIDENT_LOOKUP_PATH) and /students
+  // 1. Primary source: NestJS unified All Residents Directory (GET /api/admin/residents/data)
+  // Covers residents added via Admin -> All Residents, confirmed Bookings, and ADMITTED Admissions.
   const customPath = process.env.BACKEND_RESIDENT_LOOKUP_PATH?.trim();
-  const residentUrls = customPath
-    ? [`${backendBase}${customPath.startsWith('/') ? customPath : `/${customPath}`}?phone=${encodeURIComponent(normalizedPhone)}&search=${encodedSearch}`]
-    : [
-        `${backendBase}/residents?search=${encodedSearch}`,
-        `${backendBase}/residents`,
-        `${backendBase}/students?search=${encodedSearch}`,
-      ];
+  const residentsUrl = customPath
+    ? `${backendBase}${customPath.startsWith('/') ? customPath : `/${customPath}`}`
+    : `${backendBase}/admin/residents/data`;
 
-  for (const url of residentUrls) {
-    const res = await fetchJson(url);
-    if (!res.ok) {
-      if (res.status === 401 || res.status === 403) sawAuthError = true;
-      if (!res.reached) break;
-      continue;
-    }
+  const residentsRes = await fetchJson(residentsUrl);
+  if (residentsRes.status === 401 || residentsRes.status === 403) sawAuthError = true;
 
+  if (residentsRes.ok) {
     anyEndpointSucceeded = true;
-    const records = extractRecordsArray(res.data);
+    const records = extractRecordsArray(residentsRes.data);
     const matched = records.find(
       (r) =>
         phonesMatch(r.phone, normalizedPhone) ||
-        phonesMatch(r.mobile, normalizedPhone) ||
-        phonesMatch(r.phoneNumber, normalizedPhone) ||
         phonesMatch(r.residentPhone, normalizedPhone) ||
-        phonesMatch(r.whatsappNumber, normalizedPhone)
+        phonesMatch(r.mobile, normalizedPhone)
     );
 
     if (matched) {
-      const rawStatus = String(matched.status || 'ACTIVE').toUpperCase();
-      if (['INACTIVE', 'VACATED', 'CHECKED_OUT', 'REJECTED', 'CANCELLED', 'SUSPENDED'].includes(rawStatus)) {
-        pendingOrInactiveReason =
-          'Your resident account is currently inactive. Please contact the hostel admin desk.';
-      } else {
-        const name = String(matched.name || matched.fullName || matched.residentName || 'Resident');
-        return {
-          status: 'FOUND',
-          resident: {
-            name,
-            phone: displayPhone,
-            roomNumber: extractRoomNumber(matched),
-            status: rawStatus,
-          },
-        };
-      }
-    }
-    break;
-  }
-
-  // 2. Check /bookings (active/confirmed resident bookings)
-  const bookingsRes = await fetchJson(`${backendBase}/bookings?search=${encodedSearch}`);
-  if (bookingsRes.status === 401 || bookingsRes.status === 403) sawAuthError = true;
-  if (bookingsRes.ok) {
-    anyEndpointSucceeded = true;
-    const bookings = extractRecordsArray(bookingsRes.data);
-    const matchingBookings = bookings.filter((b) => phonesMatch(b.residentPhone, normalizedPhone));
-    const activeBooking = matchingBookings.find(
-      (b) => String(b.status || '').toUpperCase() !== 'CANCELLED'
-    );
-
-    if (activeBooking) {
+      const name = String(matched.fullName || matched.name || matched.residentName || 'Resident');
+      const roomNumber =
+        typeof matched.roomNumber === 'string' && matched.roomNumber.trim()
+          ? matched.roomNumber.trim()
+          : 'Unassigned';
       return {
         status: 'FOUND',
         resident: {
-          name: String(activeBooking.residentName || 'Resident'),
+          name,
           phone: displayPhone,
-          roomNumber: extractRoomNumber(activeBooking),
-          status: String(activeBooking.status || 'CONFIRMED'),
+          roomNumber,
+          status: 'ACTIVE',
+          email: typeof matched.email === 'string' ? matched.email : undefined,
+          hostelName: typeof matched.hostelName === 'string' ? matched.hostelName : undefined,
         },
       };
     }
-
-    if (matchingBookings.length > 0) {
-      pendingOrInactiveReason =
-        'Your booking is cancelled. Please contact the hostel admin desk for assistance.';
-    }
   }
 
-  // 3. Check /admissions (admitted or approved residents)
-  const admissionsRes = await fetchJson(`${backendBase}/admissions?search=${encodedSearch}`);
+  // 2. Fallback / status check: GET /api/admissions (unfiltered so formatted phones with spaces/dashes still match)
+  const admissionsRes = await fetchJson(`${backendBase}/admissions`);
   if (admissionsRes.status === 401 || admissionsRes.status === 403) sawAuthError = true;
   if (admissionsRes.ok) {
     anyEndpointSucceeded = true;
@@ -993,6 +957,7 @@ export async function lookupRegisteredResident(
           phone: displayPhone,
           roomNumber: extractRoomNumber(activeAdmission),
           status: String(activeAdmission.status || 'ADMITTED'),
+          email: typeof activeAdmission.email === 'string' ? activeAdmission.email : undefined,
         },
       };
     }
@@ -1005,6 +970,41 @@ export async function lookupRegisteredResident(
       } else if (latestStatus === 'REJECTED') {
         pendingOrInactiveReason =
           'Your admission application was not approved. Please contact the hostel admin desk.';
+      }
+    }
+  }
+
+  // 3. Fallback if /admin/residents/data wasn't reachable: check GET /api/bookings
+  if (!residentsRes.ok) {
+    const bookingsRes = await fetchJson(`${backendBase}/bookings`);
+    if (bookingsRes.status === 401 || bookingsRes.status === 403) sawAuthError = true;
+    if (bookingsRes.ok) {
+      anyEndpointSucceeded = true;
+      const bookings = extractRecordsArray(bookingsRes.data);
+      const matchingBookings = bookings.filter((b) => phonesMatch(b.residentPhone, normalizedPhone));
+      const activeBooking = matchingBookings.find(
+        (b) => String(b.status || '').toUpperCase() !== 'CANCELLED'
+      );
+
+      if (activeBooking) {
+        return {
+          status: 'FOUND',
+          resident: {
+            name: String(activeBooking.residentName || 'Resident'),
+            phone: displayPhone,
+            roomNumber: extractRoomNumber(activeBooking),
+            status: String(activeBooking.status || 'CONFIRMED'),
+            email:
+              typeof activeBooking.residentEmail === 'string'
+                ? activeBooking.residentEmail
+                : undefined,
+          },
+        };
+      }
+
+      if (matchingBookings.length > 0) {
+        pendingOrInactiveReason =
+          'Your booking is cancelled. Please contact the hostel admin desk for assistance.';
       }
     }
   }
