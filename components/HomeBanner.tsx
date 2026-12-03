@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Menu, X, Check } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '../lib/api';
@@ -61,26 +62,20 @@ export const HomeBanner: React.FC = () => {
       {/* ========================================================================= */}
       <header className="w-full bg-linen shrink-0 z-40 transition-all duration-200">
         <div className="container py-3.5 sm:py-4 md:py-4.5 flex items-center justify-between">
-          {/* Brand Logo: Tide Emblem + Serif Title */}
+          {/* Brand Logo: Logo Image + Serif Title */}
           <a
             href="#"
             className="flex items-center gap-2 sm:gap-2.5 md:gap-3 cursor-pointer group select-none no-underline"
           >
-            {/* Minimalist Tide Wave Emblem SVG */}
-            <div className="w-5 h-5 sm:w-5.5 sm:h-5.5 md:w-6 md:h-6 flex items-center justify-center text-primary group-hover:opacity-75 transition-opacity">
-              <svg
-                className="w-full h-full"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M4.5 10.5h15" />
-                <path d="M6 14.5h12" />
-                <path d="M8.5 7h7" />
-              </svg>
+            <div className="relative w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center group-hover:opacity-85 transition-opacity">
+              <Image
+                src="/logo.png"
+                alt="Saltmere Logo"
+                width={32}
+                height={32}
+                className="w-full h-full object-contain"
+                priority
+              />
             </div>
 
             {/* Saltmere Brand Title */}

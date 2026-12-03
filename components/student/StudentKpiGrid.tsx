@@ -1,105 +1,130 @@
 'use client';
 
 import React from 'react';
-import { Home, CreditCard, Calendar, Wrench } from 'lucide-react';
+import { Home, CreditCard, Flame, Wrench, ShieldCheck, ArrowRight, Zap, Trophy, CheckCircle2, Lock, Search } from 'lucide-react';
 import { useStudent } from './StudentContext';
 
 export function StudentKpiGrid() {
-  const { setActiveTab } = useStudent();
+  const { setActiveTab, streakDays } = useStudent();
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-      {/* Card 1: My Room */}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+      {/* Card 1: Sanctuary Base (Candy Lime Accent) */}
       <div
         onClick={() => setActiveTab('room')}
-        className="bg-card hover:bg-white rounded-[20px] sm:rounded-[24px] border border-card-border p-3.5 sm:p-6 transition-all duration-200 active:scale-97 hover:-translate-y-0.5 hover:shadow-xs cursor-pointer group"
+        className="bg-white hover:bg-slate-50/80 rounded-3xl border-2 border-black/10 hover:border-black p-5 sm:p-6 transition-all duration-200 active:scale-95 shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] cursor-pointer group relative overflow-hidden"
       >
-        <div className="flex items-center justify-between mb-2 sm:mb-3">
-          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-primary/60 truncate">
-            My Space
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-[11px] font-black uppercase tracking-wider text-black bg-[#E5FE40] border border-black/15 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+            <Home className="w-3.5 h-3.5 stroke-[2.5]" />
+            Base Station
           </span>
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-200 shrink-0">
-            <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary group-hover:text-white transition-colors" />
+          <div className="w-8 h-8 rounded-full bg-black/5 text-black flex items-center justify-center font-black text-lg group-hover:rotate-45 transition-transform">
+            *
           </div>
         </div>
-        <h3 className="font-luxury text-xl sm:text-2xl text-primary font-normal leading-tight">
-          Room 204
+        <h3 className="font-sans text-2xl sm:text-3xl text-black font-black leading-tight">
+          Suite 204
         </h3>
-        <p className="text-[11px] sm:text-xs text-primary/70 mt-0.5 sm:mt-1 truncate">Bed B · Deluxe AC</p>
-        <div className="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-primary/10 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-primary">
-          <span className="truncate">Julian B.</span>
-          <span className="text-primary/70 group-hover:translate-x-0.5 transition-transform shrink-0">View →</span>
+        <p className="text-xs text-slate-600 mt-1 truncate font-semibold">
+          Bed A · Balcony Terrace
+        </p>
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <span className="text-black flex items-center gap-1 font-semibold">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#2CD776] stroke-[3]" />
+            Zara K. (100%)
+          </span>
+          <span className="text-black group-hover:translate-x-1 flex items-center gap-0.5 shrink-0 transition-transform font-black">
+            <span>View</span>
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          </span>
         </div>
       </div>
 
-      {/* Card 2: Fee Status */}
+      {/* Card 2: Treasury Vault (Candy Green Accent) */}
       <div
         onClick={() => setActiveTab('fees')}
-        className="bg-card hover:bg-white rounded-[20px] sm:rounded-[24px] border border-card-border p-3.5 sm:p-6 transition-all duration-200 active:scale-97 hover:-translate-y-0.5 hover:shadow-xs cursor-pointer group"
+        className="bg-white hover:bg-slate-50/80 rounded-3xl border-2 border-black/10 hover:border-black p-5 sm:p-6 transition-all duration-200 active:scale-95 shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] cursor-pointer group relative overflow-hidden"
       >
-        <div className="flex items-center justify-between mb-2 sm:mb-3">
-          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-primary/60 truncate">
-            Dues &amp; Rent
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-[11px] font-black uppercase tracking-wider text-black bg-[#2CD776] border border-black/15 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+            <CreditCard className="w-3.5 h-3.5 stroke-[2.5]" />
+            Treasury
           </span>
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-800 group-hover:bg-emerald-700 group-hover:text-white transition-all duration-200 shrink-0">
-            <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-800 group-hover:text-white transition-colors" />
+          <div className="w-8 h-8 rounded-full bg-black/5 text-black flex items-center justify-center font-black text-sm group-hover:scale-110 transition-transform">
+            ?
           </div>
         </div>
-        <h3 className="font-luxury text-xl sm:text-2xl text-emerald-800 font-normal leading-tight">
-          <span className="font-sans font-medium mr-0.5">₹</span>0 Pending
+        <h3 className="font-sans text-2xl sm:text-3xl text-black font-black leading-tight">
+          ₹0.00 Due
         </h3>
-        <p className="text-[11px] sm:text-xs text-primary/70 mt-0.5 sm:mt-1 truncate">
-          Due Nov 05: <span className="font-sans font-medium">₹8,500</span>
+        <p className="text-xs text-slate-600 mt-1 truncate font-semibold">
+          Next Rent: Nov 05 (8.5k)
         </p>
-        <div className="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-primary/10 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-primary">
-          <span className="truncate text-emerald-700 font-semibold">Settled</span>
-          <span className="text-primary/70 group-hover:translate-x-0.5 transition-transform shrink-0">Pay →</span>
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <span className="text-black font-mono font-bold">+300 XP Settled</span>
+          <span className="text-black group-hover:translate-x-1 flex items-center gap-0.5 shrink-0 transition-transform font-black">
+            <span>Vault</span>
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          </span>
         </div>
       </div>
 
-      {/* Card 3: Biometric Attendance */}
+      {/* Card 3: Curfew Streak (Candy Pink Accent) */}
       <div
         onClick={() => setActiveTab('attendance')}
-        className="bg-card hover:bg-white rounded-[20px] sm:rounded-[24px] border border-card-border p-3.5 sm:p-6 transition-all duration-200 active:scale-97 hover:-translate-y-0.5 hover:shadow-xs cursor-pointer group"
+        className="bg-white hover:bg-slate-50/80 rounded-3xl border-2 border-black/10 hover:border-black p-5 sm:p-6 transition-all duration-200 active:scale-95 shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] cursor-pointer group relative overflow-hidden"
       >
-        <div className="flex items-center justify-between mb-2 sm:mb-3">
-          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-primary/60 truncate">
-            Attendance
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-[11px] font-black uppercase tracking-wider text-black bg-[#F7A3D4] border border-black/15 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+            <Flame className="w-3.5 h-3.5 fill-black stroke-black" />
+            Curfew Streak
           </span>
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-200 shrink-0">
-            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary group-hover:text-white transition-colors" />
+          <div className="w-8 h-8 rounded-full bg-black/5 text-black flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Lock className="w-4 h-4 stroke-[2.5]" />
           </div>
         </div>
-        <h3 className="font-luxury text-xl sm:text-2xl text-primary font-normal leading-tight">
-          94.6%
+        <h3 className="font-sans text-2xl sm:text-3xl text-black font-black leading-tight">
+          {streakDays} Days
         </h3>
-        <p className="text-[11px] sm:text-xs text-primary/70 mt-0.5 sm:mt-1 truncate">26/28 Days Present</p>
-        <div className="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-primary/10 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-primary">
-          <span className="truncate">2 Leaves Taken</span>
-          <span className="text-primary/70 group-hover:translate-x-0.5 transition-transform shrink-0">Log →</span>
+        <p className="text-xs text-slate-600 mt-1 truncate font-semibold">
+          Curfew: 22:00 PM (1.5x Boost)
+        </p>
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <span className="text-black font-mono font-bold">Turnstile: 98.4% Safe</span>
+          <span className="text-black group-hover:translate-x-1 flex items-center gap-0.5 shrink-0 transition-transform font-black">
+            <span>Pass</span>
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          </span>
         </div>
       </div>
 
-      {/* Card 4: Maintenance Tickets */}
+      {/* Card 4: Base Facilities (Candy Sky Blue Accent) */}
       <div
         onClick={() => setActiveTab('maintenance')}
-        className="bg-card hover:bg-white rounded-[20px] sm:rounded-[24px] border border-card-border p-3.5 sm:p-6 transition-all duration-200 active:scale-97 hover:-translate-y-0.5 hover:shadow-xs cursor-pointer group"
+        className="bg-white hover:bg-slate-50/80 rounded-3xl border-2 border-black/10 hover:border-black p-5 sm:p-6 transition-all duration-200 active:scale-95 shadow-[0_6px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] cursor-pointer group relative overflow-hidden"
       >
-        <div className="flex items-center justify-between mb-2 sm:mb-3">
-          <span className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-primary/60 truncate">
-            Tickets
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-[11px] font-black uppercase tracking-wider text-black bg-[#74C5FD] border border-black/15 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-2xs">
+            <Wrench className="w-3.5 h-3.5 stroke-[2.5]" />
+            Base Status
           </span>
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary/5 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-200 shrink-0">
-            <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary group-hover:text-white transition-colors" />
+          <div className="w-8 h-8 rounded-full bg-black/5 text-black flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Search className="w-4 h-4 stroke-[2.5]" />
           </div>
         </div>
-        <h3 className="font-luxury text-xl sm:text-2xl text-primary font-normal leading-tight">
-          0 Active
+        <h3 className="font-sans text-2xl sm:text-3xl text-black font-black leading-tight">
+          0 Glitches
         </h3>
-        <p className="text-[11px] sm:text-xs text-primary/70 mt-0.5 sm:mt-1 truncate">AC Filter Resolved</p>
-        <div className="mt-3 sm:mt-4 pt-2 sm:pt-3 border-t border-primary/10 flex items-center justify-between text-[10px] sm:text-[11px] font-medium text-primary">
-          <span className="truncate">All Clear</span>
-          <span className="text-primary/70 group-hover:translate-x-0.5 transition-transform shrink-0">List →</span>
+        <p className="text-xs text-slate-600 mt-1 truncate font-semibold">
+          AC Unit: 21°C Operational
+        </p>
+        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <span className="text-black font-mono font-bold">All Systems 100%</span>
+          <span className="text-black group-hover:translate-x-1 flex items-center gap-0.5 shrink-0 transition-transform font-black">
+            <span>SOS</span>
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          </span>
         </div>
       </div>
     </div>

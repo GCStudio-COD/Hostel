@@ -1,34 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter, Cormorant_Garamond, Playfair_Display, Roboto } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
-import './container.scss';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-sans',
+const bricolageGrotesque = localFont({
+  src: '../public/BricolageGrotesque_24pt-Bold.ttf',
+  variable: '--font-bricolage',
   display: 'swap',
-});
-
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '700'],
-  variable: '--font-roboto',
-  display: 'swap',
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  variable: '--font-serif-luxury',
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-});
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-serif',
-  display: 'swap',
-  style: ['normal', 'italic'],
+  weight: '700',
 });
 
 export const metadata: Metadata = {
@@ -45,12 +23,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${roboto.variable} ${cormorant.variable} ${playfair.variable} scroll-smooth`}
+      className={`${bricolageGrotesque.variable} ${bricolageGrotesque.className} scroll-smooth`}
     >
-      <body className="min-h-screen bg-linen text-primary font-roboto antialiased selection:bg-primary selection:text-white">
+      <body className="min-h-screen bg-linen text-primary font-sans antialiased selection:bg-primary selection:text-white">
         {children}
       </body>
     </html>
   );
 }
-

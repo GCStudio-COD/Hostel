@@ -1,20 +1,20 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeft, Home, BedDouble, Calendar, Wrench, CreditCard, Utensils, Bell } from 'lucide-react';
+import { ArrowLeft, Target, Home, Calendar, Wrench, CreditCard, Utensils, Bell } from 'lucide-react';
 import { useStudent, TabType } from './StudentContext';
 import { StudentHero } from './StudentHero';
 import { StudentKpiGrid } from './StudentKpiGrid';
 import { StudentTabsSection } from './StudentTabsSection';
 
 const tabMeta: Record<TabType, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
-  overview: { label: 'Home Overview', icon: Home },
-  room: { label: 'My Space & Room', icon: BedDouble },
-  attendance: { label: 'Gate Pass & Attendance', icon: Calendar },
-  maintenance: { label: 'Maintenance Tickets', icon: Wrench },
-  fees: { label: 'Bills & Fee Ledger', icon: CreditCard },
-  mess: { label: 'Mess & Dining Menu', icon: Utensils },
-  notices: { label: 'Circulars & Bulletins', icon: Bell },
+  overview: { label: 'Overview & Quests', icon: Target },
+  room: { label: 'Room & Amenities', icon: Home },
+  attendance: { label: 'Gate & Curfew', icon: Calendar },
+  maintenance: { label: 'Repairs & SOS', icon: Wrench },
+  fees: { label: 'Dues & Receipts', icon: CreditCard },
+  mess: { label: 'Dining Hall', icon: Utensils },
+  notices: { label: 'Notices & Bulletins', icon: Bell },
 };
 
 export function StudentMainLayout() {
@@ -23,9 +23,9 @@ export function StudentMainLayout() {
   const TabIcon = currentTab.icon;
 
   return (
-    <main className="flex-1 py-3.5 sm:py-8 pb-28 sm:pb-12">
-      <div className="container px-3 sm:px-6 space-y-3.5 sm:space-y-7">
-        {/* On mobile: Hide Hero Banner & KPI Grid when viewing a separate tab */}
+    <main className="flex-1 py-4 sm:py-8 pb-28 sm:pb-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+        {/* On mobile: Hide Hero Banner & KPI Grid when viewing a dedicated sub-tab */}
         <div className={activeTab === 'overview' ? 'block' : 'hidden sm:block'}>
           <StudentHero />
         </div>
@@ -34,9 +34,9 @@ export function StudentMainLayout() {
           <StudentKpiGrid />
         </div>
 
-        {/* Mobile Dedicated Tab Header: Appears on mobile for separate tabs */}
+        {/* Mobile Dedicated Frosted Glass Tab Header */}
         {activeTab !== 'overview' && (
-          <div className="sm:hidden flex items-center justify-between bg-card rounded-2xl px-3.5 py-2.5 border border-card-border shadow-xs animate-fade-in">
+          <div className="sm:hidden flex items-center justify-between bg-white/80 backdrop-blur-xl rounded-2xl px-4 py-3 border border-white/80 shadow-sm animate-fadeIn">
             <button
               onClick={() => {
                 setActiveTab('overview');
@@ -44,13 +44,13 @@ export function StudentMainLayout() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/70 transition-colors py-1 px-2.5 -ml-1 rounded-xl bg-linen hover:bg-black/5 border border-primary/10 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 py-1.5 px-3 rounded-xl bg-indigo-50/80 border border-indigo-200/60 active:scale-95 transition-all cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span>Back to Home</span>
+              <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Back to Overview</span>
             </button>
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-primary bg-primary/5 px-2.5 py-1 rounded-full border border-primary/10">
-              <TabIcon className="w-3.5 h-3.5 text-primary" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-slate-100/80 px-3.5 py-1.5 rounded-full border border-slate-200/60">
+              <TabIcon className="w-3.5 h-3.5 text-indigo-600" />
               <span>{currentTab.label}</span>
             </div>
           </div>

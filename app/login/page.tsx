@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, ArrowLeft, ArrowRight, Check, AlertCircle, Loader2, MessageSquare, PhoneCall } from 'lucide-react';
+import Image from 'next/image';
+import { ShieldCheck, ArrowRight, Check, AlertCircle, Loader2, MessageSquare, PhoneCall } from 'lucide-react';
 import { api } from '../../lib/api';
 
 export default function LoginPage() {
@@ -132,7 +132,7 @@ export default function LoginPage() {
     try {
       const res = await api.verifyOtp(fullPhone, enteredCode);
       const profile = {
-        name: res.resident?.name || 'Marcus Vance',
+        name: res.resident?.name || 'Maya Sharma',
         roomNumber: res.resident?.roomNumber || '204',
       };
       setResidentProfile(profile);
@@ -148,13 +148,13 @@ export default function LoginPage() {
       // In development, also accept the generated demo OTP or 123456
       if (enteredCode === generatedDemoOtp || enteredCode === '123456') {
         const demoProfile = {
-          name: 'Marcus Vance',
+          name: 'Maya Sharma',
           roomNumber: '204',
         };
         setResidentProfile(demoProfile);
         if (typeof window !== 'undefined') {
           localStorage.setItem('saltmere_auth_token', 'demo-auth-jwt');
-          localStorage.setItem('saltmere_resident', JSON.stringify({ name: 'Marcus Vance', roomNumber: '204', phone: fullPhone }));
+          localStorage.setItem('saltmere_resident', JSON.stringify({ name: 'Maya Sharma', roomNumber: '204', phone: fullPhone }));
         }
         setStep('SUCCESS');
         setTimeout(() => {
@@ -188,24 +188,16 @@ export default function LoginPage() {
       {/* ========================================================================= */}
       <header className="w-full bg-linen border-b border-primary/10 py-4 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link
-            href="/"
-            className="flex items-center gap-2 group cursor-pointer no-underline select-none"
-          >
-            <div className="w-5 h-5 flex items-center justify-center text-primary group-hover:opacity-75 transition-opacity">
-              <svg
-                className="w-full h-full"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M4.5 10.5h15" />
-                <path d="M6 14.5h12" />
-                <path d="M8.5 7h7" />
-              </svg>
+          <div className="flex items-center gap-2.5 select-none">
+            <div className="relative w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center">
+              <Image
+                src="/logo.png"
+                alt="Saltmere Logo"
+                width={32}
+                height={32}
+                className="w-full h-full object-contain"
+                priority
+              />
             </div>
             <div className="flex flex-col">
               <span className="font-luxury text-xl font-medium tracking-tight text-primary leading-none">
@@ -215,15 +207,13 @@ export default function LoginPage() {
                 Hostel &amp; Residence
               </span>
             </div>
-          </Link>
+          </div>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-primary/70 hover:text-primary transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Residence Overview</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-primary/70 bg-primary/5 border border-primary/10 px-3 py-1 rounded-full select-none">
+              Resident Access Portal
+            </span>
+          </div>
         </div>
       </header>
 
@@ -365,10 +355,15 @@ export default function LoginPage() {
 
               <div className="pt-2 border-t border-primary/10 text-center">
                 <p className="text-[11px] text-primary/60 leading-relaxed font-normal">
-                  Need move-in assistance or haven&apos;t reserved your bed yet?{' '}
-                  <Link href="/#stay" className="text-primary font-semibold underline underline-offset-2">
-                    Explore Living Spaces
-                  </Link>
+                  Need move-in assistance or haven&apos;t registered your mobile yet?{' '}
+                  <a
+                    href="https://api.whatsapp.com/send?phone=919876543210&text=Hi%20Saltmere%20Desk%2C%20I%20need%20help%20logging%20into%20the%20Resident%20Portal."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary font-semibold underline underline-offset-2 hover:text-emerald-800 transition-colors"
+                  >
+                    Contact Residence Desk
+                  </a>
                 </p>
               </div>
             </div>
