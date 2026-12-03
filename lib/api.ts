@@ -374,20 +374,39 @@ export const api = {
       recentTransactions: Payment[];
     }>('/admin/dashboard/financials'),
 
-  // Authentication & OTP
-  sendOtp: (phone: string, channel: 'SMS' | 'WHATSAPP' = 'SMS') =>
-    apiFetch<{ success: boolean; message: string; phone: string; otp?: string; expiresInSeconds: number }>('/auth/send-otp', {
+  // Authentication & Real WhatsApp OTP (Meta Reply-to-Verify Flow)
+  sendOtp: (phone: string) =>
+    apiFetch<{
+      success: boolean;
+      message: string;
+      sessionId: string;
+      phone: string;
+      challengeCode: string;
+      prefilledMessage: string;
+      whatsappUrl: string;
+      businessPhone: string;
+      expiresInSeconds: number;
+    }>('/auth/send-otp', {
       method: 'POST',
-      body: JSON.stringify({ phone, channel }),
+      body: JSON.stringify({ phone }),
     }),
 
-  verifyOtp: (phone: string, otp: string) =>
+  getOtpStatus: (sessionId: string) =>
+    apiFetch<{
+      success: boolean;
+      sessionId: string;
+      status: 'WAITING_FOR_MESSAGE' | 'OTP_SENT' | 'VERIFIED' | 'EXPIRED' | 'LOCKED';
+      expiresInSeconds: number;
+      error: string | null;
+    }>(`/auth/whatsapp/status?sessionId=${encodeURIComponent(sessionId)}`),
+
+  verifyOtp: (sessionId: string, phone: string, otp: string) =>
     apiFetch<{
       success: boolean;
       token: string;
       resident: { name: string; phone: string; roomNumber: string; status: string };
     }>('/auth/verify-otp', {
       method: 'POST',
-      body: JSON.stringify({ phone, otp }),
+      body: JSON.stringify({ sessionId, phone, otp }),
     }),
 };
