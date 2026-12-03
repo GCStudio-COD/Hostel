@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    const backendHost = process.env.BACKEND_HOST || 'http://localhost:5000';
+    const backendHost = process.env.BACKEND_HOST || 'https://dashboard.nooklivings.com';
     return {
       fallback: [
         {

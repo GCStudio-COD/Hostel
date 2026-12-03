@@ -32,10 +32,12 @@ export interface ResidentProfile {
 export interface WhatsAppConfig {
   phoneNumberId: string;
   accessToken: string;
-  businessPhone: string;
-  webhookVerifyToken: string;
+  businessPhone?: string;
+  webhookVerifyToken?: string;
   appSecret?: string;
   graphApiVersion: string;
+  otpTemplateName?: string;
+  otpTemplateLang: string;
 }
 
 interface SignedSessionPayload {
@@ -111,16 +113,16 @@ export function getWhatsAppConfig():
   | { configured: false; missing: string[] } {
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || '';
   const accessToken = process.env.WHATSAPP_ACCESS_TOKEN?.trim() || '';
-  const businessPhone = normalizePhone(process.env.WHATSAPP_BUSINESS_PHONE?.trim() || '');
-  const webhookVerifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim() || '';
+  const businessPhone = normalizePhone(process.env.WHATSAPP_BUSINESS_PHONE?.trim() || '') || undefined;
+  const webhookVerifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim() || undefined;
   const appSecret = process.env.WHATSAPP_APP_SECRET?.trim() || undefined;
   const graphApiVersion = process.env.WHATSAPP_GRAPH_API_VERSION?.trim() || 'v25.0';
+  const otpTemplateName = process.env.WHATSAPP_OTP_TEMPLATE_NAME?.trim() || undefined;
+  const otpTemplateLang = process.env.WHATSAPP_OTP_TEMPLATE_LANG?.trim() || 'en_US';
 
   const missing: string[] = [];
   if (!phoneNumberId) missing.push('WHATSAPP_PHONE_NUMBER_ID');
   if (!accessToken) missing.push('WHATSAPP_ACCESS_TOKEN');
-  if (!businessPhone) missing.push('WHATSAPP_BUSINESS_PHONE');
-  if (!webhookVerifyToken) missing.push('WHATSAPP_WEBHOOK_VERIFY_TOKEN');
 
   if (missing.length > 0) {
     return { configured: false, missing };
@@ -135,6 +137,8 @@ export function getWhatsAppConfig():
       webhookVerifyToken,
       appSecret,
       graphApiVersion,
+      otpTemplateName,
+      otpTemplateLang,
     },
   };
 }
@@ -654,6 +658,106 @@ export async function sendWhatsAppTextMessage(
 }
 
 /**
+ * Sends a 6-digit OTP directly to a resident's WhatsApp via Meta Cloud API.
+ * - If WHATSAPP_OTP_TEMPLATE_NAME is configured: sends using Meta's official Authentication
+ *   template (works for ANY user even if they have never messaged you before). Automatically
+ *   retries without the copy-code button component if the template has body-only {{1}}.
+ * - Otherwise: sends a direct WhatsApp text message (requires an active 24h chat window with
+ *   your WhatsApp number, e.g. user sent "Hi" once during testing).
+ */
+export async function sendWhatsAppOtpMessage(
+  toPhoneDigits: string,
+  otp: string,
+  config: WhatsAppConfig
+): Promise<
+  | { ok: true; messageId?: string; mode: 'template' | 'text' }
+  | { ok: false; error: string }
+> {
+  const endpoint = `https://graph.facebook.com/${config.graphApiVersion}/${config.phoneNumberId}/messages`;
+
+  if (config.otpTemplateName) {
+    const postTemplate = async (includeCopyButton: boolean) => {
+      const components: Array<Record<string, unknown>> = [
+        {
+          type: 'body',
+          parameters: [{ type: 'text', text: otp }],
+        },
+      ];
+      if (includeCopyButton) {
+        components.push({
+          type: 'button',
+          sub_type: 'url',
+          index: '0',
+          parameters: [{ type: 'text', text: otp }],
+        });
+      }
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${config.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          recipient_type: 'individual',
+          to: toPhoneDigits,
+          type: 'template',
+          template: {
+            name: config.otpTemplateName,
+            language: { code: config.otpTemplateLang },
+            components,
+          },
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      return { ok: res.ok, status: res.status, data };
+    };
+
+    // Try standard Meta Authentication template (body + copy-code button) first
+    let attempt = await postTemplate(true);
+    if (!attempt.ok) {
+      const code = attempt.data?.error?.code;
+      const msg = String(attempt.data?.error?.message || '');
+      // Retry without button component if user created a body-only template
+      if (code === 132000 || code === 132012 || msg.toLowerCase().includes('button')) {
+        attempt = await postTemplate(false);
+      }
+    }
+
+    if (!attempt.ok) {
+      const errorDetail =
+        attempt.data?.error?.error_data?.details ||
+        attempt.data?.error?.message ||
+        `Meta API HTTP ${attempt.status}`;
+      return { ok: false, error: errorDetail };
+    }
+
+    return {
+      ok: true,
+      messageId: attempt.data?.messages?.[0]?.id,
+      mode: 'template',
+    };
+  }
+
+  // Fallback when no template name is configured yet: direct text message
+  const bodyText = [
+    'Saltmere Resident Portal',
+    '',
+    `Your login OTP is: *${otp}*`,
+    '',
+    'Valid for 5 minutes. Do not share this code with anyone.',
+  ].join('\n');
+
+  const textRes = await sendWhatsAppTextMessage(toPhoneDigits, bodyText, config);
+  if (textRes.ok === false) {
+    return { ok: false, error: textRes.error };
+  }
+  return { ok: true, messageId: textRes.messageId, mode: 'text' };
+}
+
+/**
  * Builds the wa.me deep link that opens WhatsApp with a pre-filled verification message.
  */
 export function buildWhatsAppVerifyUrl(businessPhoneDigits: string, challengeCode: string): string {
@@ -686,79 +790,250 @@ export function signResidentToken(resident: ResidentProfile): string {
   return `${header}.${payload}.${signature}`;
 }
 
-/**
- * Best-effort resident lookup against the internal backend on port 5000 (if configured & reachable).
- * Falls back cleanly to a verified resident record with the authenticated phone number.
- */
-export async function resolveResidentProfile(
-  normalizedPhone: string,
-  displayPhone: string
-): Promise<ResidentProfile> {
-  const backendBase = process.env.BACKEND_INTERNAL_URL?.trim()?.replace(/\/+$/, '');
-  if (!backendBase) {
-    return {
-      name: 'Saltmere Resident',
-      phone: displayPhone,
-      roomNumber: 'Resident',
-      status: 'VERIFIED',
-    };
+export type ResidentLookupResult =
+  | { status: 'FOUND'; resident: ResidentProfile }
+  | { status: 'NOT_REGISTERED'; error: string }
+  | { status: 'INACTIVE'; error: string }
+  | { status: 'BACKEND_UNAVAILABLE'; error: string };
+
+const DEFAULT_BACKEND_HOST = 'https://dashboard.nooklivings.com';
+
+function getBackendApiBaseUrl(): string {
+  const internalUrl = process.env.BACKEND_INTERNAL_URL?.trim();
+  if (internalUrl) {
+    return internalUrl.replace(/\/+$/, '');
   }
 
-  const last10 = normalizedPhone.slice(-10);
+  const backendHost = process.env.BACKEND_HOST?.trim() || DEFAULT_BACKEND_HOST;
+  const cleanHost = backendHost.replace(/\/+$/, '');
+  return cleanHost.endsWith('/api') ? cleanHost : `${cleanHost}/api`;
+}
 
-  const fetchWithTimeout = async (url: string) => {
+function phonesMatch(storedRaw: unknown, targetNormalized: string): boolean {
+  if (typeof storedRaw !== 'string' || !storedRaw.trim()) return false;
+  const storedDigits = normalizePhone(storedRaw);
+  if (!storedDigits) return false;
+  if (storedDigits === targetNormalized) return true;
+  if (storedDigits.length >= 10 && targetNormalized.length >= 10) {
+    return storedDigits.slice(-10) === targetNormalized.slice(-10);
+  }
+  return false;
+}
+
+function extractRecordsArray(data: unknown): Array<Record<string, unknown>> {
+  if (Array.isArray(data)) {
+    return data.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'));
+  }
+  if (data && typeof data === 'object') {
+    const obj = data as Record<string, unknown>;
+    for (const key of ['residents', 'students', 'data', 'items', 'bookings', 'admissions', 'results']) {
+      if (Array.isArray(obj[key])) {
+        return (obj[key] as unknown[]).filter(
+          (item): item is Record<string, unknown> => Boolean(item && typeof item === 'object')
+        );
+      }
+    }
+    if (obj.resident && typeof obj.resident === 'object') {
+      return [obj.resident as Record<string, unknown>];
+    }
+  }
+  return [];
+}
+
+function extractRoomNumber(record: Record<string, unknown>): string {
+  if (typeof record.roomNumber === 'string' && record.roomNumber.trim()) {
+    return record.roomNumber.trim();
+  }
+  const roomObj = (record.room || record.assignedRoom) as Record<string, unknown> | undefined;
+  if (roomObj && typeof roomObj.roomNumber === 'string' && roomObj.roomNumber.trim()) {
+    return roomObj.roomNumber.trim();
+  }
+  return 'Assigned';
+}
+
+/**
+ * Strictly checks whether a mobile number belongs to a registered resident in the backend.
+ * Fail-closed: if the resident does not exist or the backend is unreachable, login is blocked.
+ */
+export async function lookupRegisteredResident(
+  normalizedPhone: string,
+  displayPhone: string
+): Promise<ResidentLookupResult> {
+  const backendBase = getBackendApiBaseUrl();
+  const last10 = normalizedPhone.slice(-10);
+  const encodedSearch = encodeURIComponent(last10);
+  const authHeader = process.env.BACKEND_API_KEY?.trim()
+    ? { Authorization: `Bearer ${process.env.BACKEND_API_KEY.trim()}` }
+    : undefined;
+
+  const fetchJson = async (url: string): Promise<{ reached: boolean; ok: boolean; status: number; data: unknown }> => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
+    const timer = setTimeout(() => controller.abort(), 5000);
     try {
-      const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-      if (!res.ok) return null;
-      return await res.json();
+      const res = await fetch(url, {
+        signal: controller.signal,
+        cache: 'no-store',
+        headers: {
+          Accept: 'application/json',
+          ...authHeader,
+        },
+      });
+      if (!res.ok) {
+        return { reached: true, ok: false, status: res.status, data: null };
+      }
+      const data = await res.json().catch(() => null);
+      return { reached: true, ok: true, status: res.status, data };
     } catch {
-      return null;
+      return { reached: false, ok: false, status: 0, data: null };
     } finally {
       clearTimeout(timer);
     }
   };
 
-  const bookings = await fetchWithTimeout(
-    `${backendBase}/bookings?search=${encodeURIComponent(last10)}`
-  );
-  if (Array.isArray(bookings)) {
-    const matched = bookings.find(
-      (b: { residentPhone?: string }) =>
-        b?.residentPhone && normalizePhone(b.residentPhone).endsWith(last10)
+  let anyEndpointSucceeded = false;
+  let sawAuthError = false;
+  let pendingOrInactiveReason: string | null = null;
+
+  // 1. Check /residents (or custom BACKEND_RESIDENT_LOOKUP_PATH) and /students
+  const customPath = process.env.BACKEND_RESIDENT_LOOKUP_PATH?.trim();
+  const residentUrls = customPath
+    ? [`${backendBase}${customPath.startsWith('/') ? customPath : `/${customPath}`}?phone=${encodeURIComponent(normalizedPhone)}&search=${encodedSearch}`]
+    : [
+        `${backendBase}/residents?search=${encodedSearch}`,
+        `${backendBase}/residents`,
+        `${backendBase}/students?search=${encodedSearch}`,
+      ];
+
+  for (const url of residentUrls) {
+    const res = await fetchJson(url);
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) sawAuthError = true;
+      if (!res.reached) break;
+      continue;
+    }
+
+    anyEndpointSucceeded = true;
+    const records = extractRecordsArray(res.data);
+    const matched = records.find(
+      (r) =>
+        phonesMatch(r.phone, normalizedPhone) ||
+        phonesMatch(r.mobile, normalizedPhone) ||
+        phonesMatch(r.phoneNumber, normalizedPhone) ||
+        phonesMatch(r.residentPhone, normalizedPhone) ||
+        phonesMatch(r.whatsappNumber, normalizedPhone)
     );
+
     if (matched) {
+      const rawStatus = String(matched.status || 'ACTIVE').toUpperCase();
+      if (['INACTIVE', 'VACATED', 'CHECKED_OUT', 'REJECTED', 'CANCELLED', 'SUSPENDED'].includes(rawStatus)) {
+        pendingOrInactiveReason =
+          'Your resident account is currently inactive. Please contact the hostel admin desk.';
+      } else {
+        const name = String(matched.name || matched.fullName || matched.residentName || 'Resident');
+        return {
+          status: 'FOUND',
+          resident: {
+            name,
+            phone: displayPhone,
+            roomNumber: extractRoomNumber(matched),
+            status: rawStatus,
+          },
+        };
+      }
+    }
+    break;
+  }
+
+  // 2. Check /bookings (active/confirmed resident bookings)
+  const bookingsRes = await fetchJson(`${backendBase}/bookings?search=${encodedSearch}`);
+  if (bookingsRes.status === 401 || bookingsRes.status === 403) sawAuthError = true;
+  if (bookingsRes.ok) {
+    anyEndpointSucceeded = true;
+    const bookings = extractRecordsArray(bookingsRes.data);
+    const matchingBookings = bookings.filter((b) => phonesMatch(b.residentPhone, normalizedPhone));
+    const activeBooking = matchingBookings.find(
+      (b) => String(b.status || '').toUpperCase() !== 'CANCELLED'
+    );
+
+    if (activeBooking) {
       return {
-        name: matched.residentName || 'Saltmere Resident',
-        phone: displayPhone,
-        roomNumber: matched.room?.roomNumber || 'Assigned',
-        status: matched.status || 'VERIFIED',
+        status: 'FOUND',
+        resident: {
+          name: String(activeBooking.residentName || 'Resident'),
+          phone: displayPhone,
+          roomNumber: extractRoomNumber(activeBooking),
+          status: String(activeBooking.status || 'CONFIRMED'),
+        },
       };
+    }
+
+    if (matchingBookings.length > 0) {
+      pendingOrInactiveReason =
+        'Your booking is cancelled. Please contact the hostel admin desk for assistance.';
     }
   }
 
-  const admissions = await fetchWithTimeout(
-    `${backendBase}/admissions?search=${encodeURIComponent(last10)}`
-  );
-  if (Array.isArray(admissions)) {
-    const matched = admissions.find(
-      (a: { phone?: string }) => a?.phone && normalizePhone(a.phone).endsWith(last10)
-    );
-    if (matched) {
+  // 3. Check /admissions (admitted or approved residents)
+  const admissionsRes = await fetchJson(`${backendBase}/admissions?search=${encodedSearch}`);
+  if (admissionsRes.status === 401 || admissionsRes.status === 403) sawAuthError = true;
+  if (admissionsRes.ok) {
+    anyEndpointSucceeded = true;
+    const admissions = extractRecordsArray(admissionsRes.data);
+    const matchingAdmissions = admissions.filter((a) => phonesMatch(a.phone, normalizedPhone));
+    const activeAdmission = matchingAdmissions.find((a) => {
+      const st = String(a.status || '').toUpperCase();
+      return st === 'ADMITTED' || st === 'APPROVED';
+    });
+
+    if (activeAdmission) {
       return {
-        name: matched.fullName || 'Saltmere Resident',
-        phone: displayPhone,
-        roomNumber: matched.assignedRoom?.roomNumber || 'Pending',
-        status: matched.status || 'VERIFIED',
+        status: 'FOUND',
+        resident: {
+          name: String(activeAdmission.fullName || 'Resident'),
+          phone: displayPhone,
+          roomNumber: extractRoomNumber(activeAdmission),
+          status: String(activeAdmission.status || 'ADMITTED'),
+        },
       };
     }
+
+    if (matchingAdmissions.length > 0) {
+      const latestStatus = String(matchingAdmissions[0].status || '').toUpperCase();
+      if (latestStatus === 'PENDING') {
+        pendingOrInactiveReason =
+          'Your admission is still pending admin approval. You can log in once approved.';
+      } else if (latestStatus === 'REJECTED') {
+        pendingOrInactiveReason =
+          'Your admission application was not approved. Please contact the hostel admin desk.';
+      }
+    }
+  }
+
+  if (!anyEndpointSucceeded) {
+    if (sawAuthError) {
+      return {
+        status: 'BACKEND_UNAVAILABLE',
+        error:
+          'Backend requires authentication to verify residents (HTTP 401/403). Configure BACKEND_API_KEY or a public resident lookup endpoint.',
+      };
+    }
+    return {
+      status: 'BACKEND_UNAVAILABLE',
+      error:
+        'Unable to verify resident registration with the hostel backend right now. Please try again shortly.',
+    };
+  }
+
+  if (pendingOrInactiveReason) {
+    return {
+      status: 'INACTIVE',
+      error: pendingOrInactiveReason,
+    };
   }
 
   return {
-    name: 'Saltmere Resident',
-    phone: displayPhone,
-    roomNumber: 'Resident',
-    status: 'VERIFIED',
+    status: 'NOT_REGISTERED',
+    error:
+      'This mobile number is not registered as a resident. Please contact the hostel admin desk to register your account.',
   };
 }

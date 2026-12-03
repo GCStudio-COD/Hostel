@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  resolveResidentProfile,
+  lookupRegisteredResident,
   signResidentToken,
   verifySessionOtp,
 } from '../../../../lib/whatsapp-otp';
@@ -28,7 +28,22 @@ export async function POST(request: NextRequest) {
     }
 
     const { session } = verification;
-    const resident = await resolveResidentProfile(session.phone, session.displayPhone);
+
+    // Re-verify resident registration in backend before issuing login token
+    const residentLookup = await lookupRegisteredResident(session.phone, session.displayPhone);
+    if (residentLookup.status !== 'FOUND') {
+      const httpStatus = residentLookup.status === 'BACKEND_UNAVAILABLE' ? 503 : 403;
+      return NextResponse.json(
+        {
+          success: false,
+          error: residentLookup.error,
+          code: residentLookup.status,
+        },
+        { status: httpStatus }
+      );
+    }
+
+    const { resident } = residentLookup;
     const token = signResidentToken(resident);
 
     const response = NextResponse.json({

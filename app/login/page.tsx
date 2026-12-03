@@ -10,35 +10,24 @@ import {
   AlertCircle,
   Loader2,
   MessageSquare,
-  ExternalLink,
-  Copy,
   RefreshCw,
 } from 'lucide-react';
 import { api } from '../../lib/api';
 
-type LoginStep = 'PHONE' | 'WHATSAPP_TRIGGER' | 'OTP' | 'SUCCESS';
-
-interface WhatsAppSessionInfo {
-  sessionId: string;
-  challengeCode: string;
-  prefilledMessage: string;
-  whatsappUrl: string;
-  businessPhone: string;
-}
+type LoginStep = 'PHONE' | 'OTP' | 'SUCCESS';
 
 export default function LoginPage() {
   const router = useRouter();
 
-  // Multi-step state: 'PHONE' | 'WHATSAPP_TRIGGER' | 'OTP' | 'SUCCESS'
+  // Multi-step state: 'PHONE' | 'OTP' | 'SUCCESS'
   const [step, setStep] = useState<LoginStep>('PHONE');
 
   // Phone input state
   const [countryCode, setCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
 
-  // Active WhatsApp Reply-to-Verify session
-  const [session, setSession] = useState<WhatsAppSessionInfo | null>(null);
-  const [copiedMessage, setCopiedMessage] = useState(false);
+  // Signed OTP session token returned by /api/auth/send-otp
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   // OTP state (6 digits)
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
@@ -56,7 +45,7 @@ export default function LoginPage() {
   // Countdown timer for resend
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
-    if ((step === 'OTP' || step === 'WHATSAPP_TRIGGER') && countdown > 0) {
+    if (step === 'OTP' && countdown > 0) {
       timer = setInterval(() => setCountdown((c) => Math.max(0, c - 1)), 1000);
     }
     return () => {
@@ -64,47 +53,10 @@ export default function LoginPage() {
     };
   }, [step, countdown]);
 
-  // Poll webhook status while waiting for the resident to send the WhatsApp message
-  useEffect(() => {
-    if (step !== 'WHATSAPP_TRIGGER' || !session?.sessionId) return;
-
-    let cancelled = false;
-
-    const checkStatus = async () => {
-      try {
-        const res = await api.getOtpStatus(session.sessionId);
-        if (cancelled) return;
-
-        if (res.error) {
-          setErrorMessage(res.error);
-        }
-
-        if (res.status === 'OTP_SENT') {
-          setErrorMessage(null);
-          setOtpDigits(['', '', '', '', '', '']);
-          setStep('OTP');
-          setTimeout(() => {
-            otpInputRefs.current[0]?.focus();
-          }, 150);
-        } else if (res.status === 'EXPIRED') {
-          setErrorMessage('Verification session expired. Please request a new WhatsApp code.');
-        }
-      } catch {
-        // Ignore transient network poll hiccups; user can retry or click manual entry
-      }
-    };
-
-    const interval = setInterval(checkStatus, 2500);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
-  }, [step, session?.sessionId]);
-
   const getFullPhone = () => `${countryCode} ${phoneNumber.replace(/[^0-9]/g, '')}`;
 
-  // Step 1: Initialize WhatsApp Reply-to-Verify session
-  const handleStartWhatsAppOtp = async (e?: React.FormEvent) => {
+  // Step 1: Send 6-digit OTP directly to the resident's WhatsApp
+  const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setErrorMessage(null);
 
@@ -119,36 +71,21 @@ export default function LoginPage() {
 
     try {
       const res = await api.sendOtp(fullPhone);
-      setSession({
-        sessionId: res.sessionId,
-        challengeCode: res.challengeCode,
-        prefilledMessage: res.prefilledMessage,
-        whatsappUrl: res.whatsappUrl,
-        businessPhone: res.businessPhone,
-      });
+      setSessionId(res.sessionId);
       setOtpDigits(['', '', '', '', '', '']);
       setCountdown(30);
-      setStep('WHATSAPP_TRIGGER');
+      setStep('OTP');
+      setTimeout(() => {
+        otpInputRefs.current[0]?.focus();
+      }, 150);
     } catch (err: unknown) {
       const message =
         err instanceof Error
           ? err.message
-          : 'Unable to start WhatsApp verification. Please try again.';
+          : 'Unable to send WhatsApp OTP. Please try again.';
       setErrorMessage(message);
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  // Copy pre-filled verification text for users on desktop without WhatsApp Web
-  const handleCopyVerificationText = async () => {
-    if (!session?.prefilledMessage) return;
-    try {
-      await navigator.clipboard.writeText(session.prefilledMessage);
-      setCopiedMessage(true);
-      setTimeout(() => setCopiedMessage(false), 2000);
-    } catch {
-      // Clipboard API unavailable
     }
   };
 
@@ -190,13 +127,13 @@ export default function LoginPage() {
     otpInputRefs.current[nextIndex]?.focus();
   };
 
-  // Step 3: Verify 6-digit OTP against server
+  // Step 2: Verify 6-digit OTP against server
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const enteredCode = otpDigits.join('');
 
-    if (!session?.sessionId) {
-      setErrorMessage('Verification session expired. Please request a new WhatsApp code.');
+    if (!sessionId) {
+      setErrorMessage('Verification session expired. Please request a new WhatsApp OTP.');
       setStep('PHONE');
       return;
     }
@@ -211,7 +148,7 @@ export default function LoginPage() {
     const fullPhone = getFullPhone();
 
     try {
-      const res = await api.verifyOtp(session.sessionId, fullPhone, enteredCode);
+      const res = await api.verifyOtp(sessionId, fullPhone, enteredCode);
       const profile = {
         name: res.resident?.name || 'Saltmere Resident',
         roomNumber: res.resident?.roomNumber || 'Resident',
@@ -289,18 +226,18 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold tracking-wider uppercase">
                   <MessageSquare className="w-3.5 h-3.5 text-[#128C7E]" />
-                  <span>Official WhatsApp OTP</span>
+                  <span>WhatsApp OTP Login</span>
                 </div>
                 <h1 className="font-luxury text-3xl sm:text-4xl font-normal text-primary tracking-tight">
                   Resident Portal Login
                 </h1>
                 <p className="text-xs sm:text-sm text-primary/70 leading-relaxed font-normal">
-                  Enter your registered WhatsApp mobile number to receive a real One-Time Password
-                  (OTP) directly on WhatsApp.
+                  Enter your WhatsApp mobile number and we&apos;ll send a 6-digit One-Time
+                  Password directly to your WhatsApp.
                 </p>
               </div>
 
-              <form onSubmit={handleStartWhatsAppOtp} className="space-y-4">
+              <form onSubmit={handleSendOtp} className="space-y-4">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-primary/70 mb-1.5">
                     WhatsApp Mobile Number
@@ -348,12 +285,12 @@ export default function LoginPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Preparing WhatsApp Verification...</span>
+                      <span>Sending OTP via WhatsApp...</span>
                     </>
                   ) : (
                     <>
                       <MessageSquare className="w-4 h-4" />
-                      <span>Continue with WhatsApp</span>
+                      <span>Send WhatsApp OTP</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -362,28 +299,26 @@ export default function LoginPage() {
 
               <div className="pt-2 border-t border-primary/10 text-center">
                 <p className="text-[11px] text-primary/60 leading-relaxed font-normal">
-                  Make sure this number has an active WhatsApp account. We will reply with your
-                  6-digit login code at no cost.
+                  Your 6-digit verification code will arrive directly in WhatsApp within seconds.
                 </p>
               </div>
             </div>
           )}
 
-          {/* ================= STEP 2: SEND PRE-FILLED WHATSAPP MESSAGE ================= */}
-          {step === 'WHATSAPP_TRIGGER' && session && (
-            <div className="space-y-5">
+          {/* ================= STEP 2: ENTER 6-DIGIT OTP ================= */}
+          {step === 'OTP' && (
+            <div className="space-y-6">
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold tracking-wider uppercase">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#128C7E]" />
-                  <span>Step 1 of 2 &bull; Trigger OTP</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>OTP Sent via WhatsApp</span>
                 </div>
                 <h1 className="font-luxury text-3xl sm:text-4xl font-normal text-primary tracking-tight">
-                  Send WhatsApp Message
+                  Enter 6-Digit Code
                 </h1>
                 <p className="text-xs sm:text-sm text-primary/70 leading-relaxed">
-                  Using <strong className="text-primary font-mono">{getFullPhone()}</strong>, send
-                  the pre-filled verification message below. We&apos;ll immediately reply on
-                  WhatsApp with your 6-digit OTP.
+                  We sent a 6-digit verification code on WhatsApp to{' '}
+                  <strong className="text-primary font-mono">{getFullPhone()}</strong>.
                 </p>
                 <button
                   type="button"
@@ -395,142 +330,6 @@ export default function LoginPage() {
                 >
                   Edit phone number
                 </button>
-              </div>
-
-              {/* Primary WhatsApp Deep Link */}
-              <a
-                href={session.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  // Advance to OTP input right after opening WhatsApp so serverless deployments
-                  // never block waiting for cross-instance polling
-                  setTimeout(() => {
-                    setStep('OTP');
-                    setTimeout(() => otpInputRefs.current[0]?.focus(), 120);
-                  }, 400);
-                }}
-                className="w-full py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-xs sm:text-sm tracking-wide transition-all shadow-md flex items-center justify-center gap-2"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Open WhatsApp &amp; Send</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-
-              {/* Manual / Desktop Fallback Details */}
-              <div className="bg-linen/90 border border-primary/15 rounded-2xl p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-primary/70">
-                  <span>Or message our WhatsApp number from your phone:</span>
-                </div>
-                <div className="text-xs font-mono font-semibold text-primary">
-                  To: {session.businessPhone}
-                </div>
-                <div className="flex items-center justify-between gap-2 bg-white border border-primary/15 rounded-xl px-3 py-2">
-                  <code className="text-[11px] font-mono text-primary break-all">
-                    {session.prefilledMessage}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleCopyVerificationText}
-                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/15 text-primary text-[10px] font-semibold uppercase tracking-wider cursor-pointer transition-colors"
-                  >
-                    {copiedMessage ? (
-                      <>
-                        <Check className="w-3 h-3 text-emerald-700" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Live Polling Status */}
-              <div className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-emerald-900 text-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
-                <span>Waiting for your WhatsApp message to send your OTP...</span>
-              </div>
-
-              {errorMessage && (
-                <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between pt-2 border-t border-primary/10 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setErrorMessage(null);
-                    setStep('OTP');
-                    setTimeout(() => otpInputRefs.current[0]?.focus(), 100);
-                  }}
-                  className="font-semibold text-primary hover:underline cursor-pointer"
-                >
-                  Already received OTP?
-                </button>
-
-                {countdown > 0 ? (
-                  <span className="text-primary/60">
-                    New code in <span className="font-mono font-semibold text-primary">{countdown}s</span>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => handleStartWhatsAppOtp()}
-                    className="inline-flex items-center gap-1 font-semibold text-[#128C7E] hover:underline cursor-pointer disabled:opacity-50"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                    <span>Generate New Link</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ================= STEP 3: ENTER 6-DIGIT OTP ================= */}
-          {step === 'OTP' && (
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold tracking-wider uppercase">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                  <span>Step 2 of 2 &bull; Verify Identity</span>
-                </div>
-                <h1 className="font-luxury text-3xl sm:text-4xl font-normal text-primary tracking-tight">
-                  Enter 6-Digit Code
-                </h1>
-                <p className="text-xs sm:text-sm text-primary/70 leading-relaxed">
-                  Enter the 6-digit OTP we just replied with on WhatsApp to{' '}
-                  <strong className="text-primary font-mono">{getFullPhone()}</strong>.
-                </p>
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep('WHATSAPP_TRIGGER');
-                      setErrorMessage(null);
-                    }}
-                    className="text-xs text-[#128C7E] font-medium underline underline-offset-2 hover:opacity-75 transition-opacity cursor-pointer"
-                  >
-                    Re-open WhatsApp step
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep('PHONE');
-                      setErrorMessage(null);
-                    }}
-                    className="text-xs text-primary font-medium underline underline-offset-2 hover:opacity-75 transition-opacity cursor-pointer"
-                  >
-                    Edit phone number
-                  </button>
-                </div>
               </div>
 
               <form onSubmit={handleVerifyOtp} className="space-y-5">
@@ -585,24 +384,25 @@ export default function LoginPage() {
               <div className="text-center pt-1 border-t border-primary/10">
                 {countdown > 0 ? (
                   <p className="text-xs text-primary/60">
-                    Request a new WhatsApp code in{' '}
+                    Resend WhatsApp OTP in{' '}
                     <span className="font-mono font-semibold text-primary">{countdown}s</span>
                   </p>
                 ) : (
                   <button
                     type="button"
                     disabled={isSubmitting}
-                    onClick={() => handleStartWhatsAppOtp()}
-                    className="text-xs font-semibold text-[#128C7E] hover:underline cursor-pointer disabled:opacity-50"
+                    onClick={() => handleSendOtp()}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#128C7E] hover:underline cursor-pointer disabled:opacity-50"
                   >
-                    Start new WhatsApp verification
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Resend OTP on WhatsApp</span>
                   </button>
                 )}
               </div>
             </div>
           )}
 
-          {/* ================= STEP 4: SUCCESS STATE ================= */}
+          {/* ================= STEP 3: SUCCESS STATE ================= */}
           {step === 'SUCCESS' && (
             <div className="py-8 text-center space-y-4 animate-fadeIn">
               <div className="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md">

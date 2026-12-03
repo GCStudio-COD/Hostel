@@ -1,5 +1,7 @@
 export const API_BASE_URL =
-  typeof window !== 'undefined' ? '/api' : (process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:5000/api');
+  typeof window !== 'undefined'
+    ? '/api'
+    : (process.env.BACKEND_INTERNAL_URL || 'https://dashboard.nooklivings.com/api');
 
 export type RoomType =
   | 'SINGLE'
@@ -374,31 +376,19 @@ export const api = {
       recentTransactions: Payment[];
     }>('/admin/dashboard/financials'),
 
-  // Authentication & Real WhatsApp OTP (Meta Reply-to-Verify Flow)
+  // Authentication & Direct WhatsApp OTP (Meta Cloud API)
   sendOtp: (phone: string) =>
     apiFetch<{
       success: boolean;
       message: string;
       sessionId: string;
       phone: string;
-      challengeCode: string;
-      prefilledMessage: string;
-      whatsappUrl: string;
-      businessPhone: string;
+      deliveryMode: 'template' | 'text';
       expiresInSeconds: number;
     }>('/auth/send-otp', {
       method: 'POST',
       body: JSON.stringify({ phone }),
     }),
-
-  getOtpStatus: (sessionId: string) =>
-    apiFetch<{
-      success: boolean;
-      sessionId: string;
-      status: 'WAITING_FOR_MESSAGE' | 'OTP_SENT' | 'VERIFIED' | 'EXPIRED' | 'LOCKED';
-      expiresInSeconds: number;
-      error: string | null;
-    }>(`/auth/whatsapp/status?sessionId=${encodeURIComponent(sessionId)}`),
 
   verifyOtp: (sessionId: string, phone: string, otp: string) =>
     apiFetch<{
