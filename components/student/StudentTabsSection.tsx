@@ -25,9 +25,13 @@ export function StudentTabsSection() {
   ] as const;
 
   return (
-    <div className="space-y-6">
-      {/* Segmented Candy Capsule Navigation Tabs Strip */}
-      <div className={`-mx-3 px-3 sm:mx-0 sm:px-0 ${activeTab !== 'overview' ? 'hidden sm:flex' : 'flex'} items-center gap-2 overflow-x-auto p-2 rounded-full bg-white border-2 border-black/10 shadow-[0_4px_16px_rgba(0,0,0,0.03)] scrollbar-none select-none`}>
+    <div className="space-y-5">
+      {/* Segmented Rose Pill Tabs Strip (visible on <xl; xl+ uses the centered header pill nav) */}
+      <div
+        className={`${
+          activeTab !== 'overview' ? 'hidden sm:flex xl:hidden' : 'flex xl:hidden'
+        } items-center gap-1.5 overflow-x-auto p-1.5 rounded-full bg-white border border-[#EEDDE3] shadow-[0_1px_3px_rgba(136,24,68,0.04)] scrollbar-none select-none`}
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -35,13 +39,13 @@ export function StudentTabsSection() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as TabType)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-black tracking-tight transition-all duration-200 whitespace-nowrap active:scale-95 cursor-pointer shrink-0 border-2 ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-150 whitespace-nowrap active:scale-95 cursor-pointer shrink-0 ${
                 isActive
-                  ? 'bg-black text-[#E5FE40] border-black shadow-sm'
-                  : 'bg-transparent text-slate-700 hover:text-black hover:bg-slate-100 border-transparent font-bold'
+                  ? 'bg-[#881844] text-white shadow-2xs'
+                  : 'bg-transparent text-[#5A444E] hover:text-[#1E141A] hover:bg-[#FDF2F5]'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#E5FE40] stroke-[2.5]' : 'text-slate-500 stroke-[2]'}`} />
+              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#8B7580]'}`} />
               <span>{tab.label}</span>
             </button>
           );

@@ -4,103 +4,144 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Flame, Gem, LogOut, Zap } from 'lucide-react';
-import { useStudent } from './StudentContext';
+import { useStudent, TabType } from './StudentContext';
 import { StudentNotificationCenter } from './StudentNotificationCenter';
 
+const desktopNavTabs: Array<{ id: TabType; label: string }> = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'room', label: 'Room' },
+  { id: 'attendance', label: 'Gate' },
+  { id: 'mess', label: 'Dining' },
+  { id: 'fees', label: 'Fees' },
+  { id: 'maintenance', label: 'Fixes' },
+  { id: 'notices', label: 'Notices' },
+];
+
 export function StudentHeader() {
-  const { actionSuccessMessage, userLevel, streakDays, blossomGems, userXP, maxXP } = useStudent();
-  const xpPercent = Math.min(100, Math.round((userXP / maxXP) * 100));
+  const {
+    activeTab,
+    setActiveTab,
+    actionSuccessMessage,
+    userLevel,
+    streakDays,
+    blossomGems,
+    userXP,
+  } = useStudent();
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/90 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between">
-          {/* Left: Brand Logo & Gamified Level Badge */}
-          <div className="flex items-center gap-3 sm:gap-5">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EEDDE3]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+          {/* Left: Brand Logo (Desktop) / Resident Compact Identity (Mobile) */}
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/student"
-              className="flex items-center gap-3 group select-none no-underline cursor-pointer"
+              onClick={() => setActiveTab('overview')}
+              className="flex items-center gap-2.5 group select-none no-underline cursor-pointer"
             >
-              <div className="relative w-10 h-10 rounded-2xl overflow-hidden bg-white p-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200 border-2 border-black/10">
+              {/* Desktop burgundy logo mark */}
+              <div className="hidden sm:flex relative w-9 h-9 rounded-xl overflow-hidden bg-[#881844] p-1.5 items-center justify-center shadow-2xs group-hover:bg-[#6E1236] transition-colors">
                 <Image
                   src="/logo.png"
                   alt="Saltmere Logo"
-                  width={40}
-                  height={40}
-                  className="w-full h-full object-contain"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain brightness-0 invert"
                   priority
                 />
               </div>
-              <div className="flex flex-col">
+
+              {/* Mobile circular avatar */}
+              <div className="sm:hidden relative shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#881844] text-white font-bold flex items-center justify-center text-xs shadow-2xs">
+                  MS
+                </div>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#1D7A47] border-2 border-white" />
+              </div>
+
+              <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-sans text-xl sm:text-2xl font-black tracking-tight text-black leading-none">
+                  <span className="font-sans text-base sm:text-lg font-bold tracking-tight text-[#1E141A] leading-tight truncate">
                     Saltmere
                   </span>
-                  {/* Reference Image Style Candy Lime Level Badge */}
-                  <span className="text-[11px] font-black uppercase tracking-wider text-black bg-[#E5FE40] border border-black/15 px-2.5 py-0.5 rounded-full shadow-2xs">
+                  <span className="hidden sm:inline-flex text-[10px] font-mono font-bold uppercase tracking-wider text-[#881844] bg-[#FDF2F5] border border-[#EEDDE3] px-2 py-0.5 rounded-full">
                     LVL {userLevel}
                   </span>
                 </div>
-                <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500 flex items-center gap-1 mt-0.5">
-                  Resident Portal Dashboard
+                <span className="text-[11px] font-medium text-[#6E5A63] leading-tight truncate">
+                  <span className="sm:hidden font-mono">Suite 204 · Bed A</span>
+                  <span className="hidden sm:inline">Resident portal</span>
                 </span>
               </div>
             </Link>
-
-            {/* Quick XP Mini Bar (Desktop only) */}
-            <div className="hidden lg:flex flex-col gap-1 w-36 xl:w-44 pl-4 border-l border-slate-200">
-              <div className="flex items-center justify-between text-[10px] font-bold">
-                <span className="text-slate-700 flex items-center gap-1 font-semibold">
-                  <Zap className="w-3 h-3 text-black fill-black" />
-                  Standing XP
-                </span>
-                <span className="text-black font-mono font-extrabold">{xpPercent}%</span>
-              </div>
-              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
-                <div
-                  className="h-full bg-gradient-to-r from-[#E5FE40] via-[#2CD776] to-[#74C5FD] rounded-full transition-all duration-500 shadow-xs"
-                  style={{ width: `${xpPercent}%` }}
-                />
-              </div>
-            </div>
           </div>
 
-          {/* Right Controls: Candy Currency Badges, Notifications & Profile */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Curfew Streak Candy Pink Pill */}
+          {/* Center: Desktop Pill Navigation Bar */}
+          <nav
+            aria-label="Primary Resident Navigation"
+            className="hidden xl:flex items-center gap-1 p-1 rounded-full bg-white border border-[#EEDDE3]"
+          >
+            {desktopNavTabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#881844] text-white shadow-2xs'
+                      : 'text-[#5A444E] hover:text-[#1E141A] hover:bg-[#FDF2F5]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls: Streak Pill, XP/Gems Pill, Notifications, Profile & Sign Out */}
+          <div className="flex items-center gap-2">
+            {/* Curfew Streak Warm Amber Pill */}
             <div
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7A3D4] border border-black/15 text-black text-xs font-black shadow-2xs select-none hover:scale-105 transition-transform cursor-default"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDF3E3] border border-[#F6DFB8] text-[#9A5B13] text-xs font-semibold font-mono select-none"
               title="Daily Safe Curfew Streak"
             >
-              <Flame className="w-3.5 h-3.5 text-black fill-black" />
-              <span>{streakDays} <span className="hidden sm:inline">Days</span></span>
+              <Flame className="w-3.5 h-3.5 text-[#C26A14] fill-[#C26A14]" />
+              <span>{streakDays}d</span>
             </div>
 
-            {/* Blossom Gems Candy Sky Blue Pill */}
+            {/* Standing XP Soft Violet Pill */}
             <div
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#74C5FD] border border-black/15 text-black text-xs font-black shadow-2xs select-none hover:scale-105 transition-transform cursor-default"
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EFE9FD] border border-[#DFD4FA] text-[#5B3FD3] text-xs font-semibold font-mono select-none"
+              title="Standing XP"
+            >
+              <Zap className="w-3.5 h-3.5 text-[#6857B8] fill-[#6857B8]" />
+              <span>{userXP.toLocaleString()} XP</span>
+            </div>
+
+            {/* Blossom Gems Soft Rose Pill */}
+            <div
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDF2F5] border border-[#EEDDE3] text-[#881844] text-xs font-semibold font-mono select-none"
               title="Blossom Gems (Quest Currency)"
             >
-              <Gem className="w-3.5 h-3.5 text-black fill-black" />
+              <Gem className="w-3.5 h-3.5 text-[#881844]" />
               <span>{blossomGems}</span>
             </div>
 
             {/* Resident Notification Center */}
             <StudentNotificationCenter />
 
-            {/* Player Mini Card */}
-            <div className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200">
+            {/* Profile Pill (Desktop/Tablet) */}
+            <div className="hidden sm:flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white border border-[#EEDDE3]">
               <div className="relative">
-                <div className="w-9 h-9 rounded-2xl bg-black text-[#E5FE40] font-black flex items-center justify-center text-xs sm:text-sm shadow-sm border border-black/20">
+                <div className="w-7 h-7 rounded-full bg-[#881844] text-white font-bold flex items-center justify-center text-[11px]">
                   MS
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#2CD776] border-2 border-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#1D7A47] border-2 border-white" />
               </div>
               <div className="text-left leading-tight hidden md:block">
-                <p className="text-xs font-extrabold text-black flex items-center gap-1">
-                  Maya Sharma
-                </p>
-                <p className="text-[10px] font-semibold text-slate-500">Suite 204 · Bed A</p>
+                <p className="text-xs font-semibold text-[#1E141A]">Maya Sharma</p>
+                <p className="text-[10px] font-mono text-[#6E5A63]">Suite 204 · Bed A</p>
               </div>
             </div>
 
@@ -114,7 +155,7 @@ export function StudentHeader() {
               }}
               title="Sign Out of Resident Portal"
               aria-label="Sign Out"
-              className="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-600 transition-colors duration-200 active:scale-95 cursor-pointer border border-slate-200"
+              className="w-9 h-9 rounded-full bg-white hover:bg-[#FDF2F5] text-[#6E5A63] hover:text-[#881844] transition-colors duration-150 active:scale-95 cursor-pointer border border-[#EEDDE3] flex items-center justify-center"
             >
               <LogOut className="w-4 h-4" />
             </Link>
@@ -124,9 +165,9 @@ export function StudentHeader() {
 
       {/* Floating Action Success Toast Notification */}
       {actionSuccessMessage && (
-        <div className="fixed top-18 right-6 z-50 animate-bounce">
-          <div className="bg-black text-[#E5FE40] px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-black border-2 border-[#E5FE40]">
-            <span className="w-2 h-2 rounded-full bg-[#E5FE40] animate-ping" />
+        <div className="fixed top-20 right-4 sm:right-6 z-50 animate-fadeIn">
+          <div className="bg-[#881844] text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-xs font-semibold border border-[#A8275A] max-w-sm">
+            <span className="w-2 h-2 rounded-full bg-[#E5F7EC] shrink-0 animate-pulse" />
             <span>{actionSuccessMessage}</span>
           </div>
         </div>

@@ -1,7 +1,17 @@
 'use client';
 
 import React from 'react';
-import { KeyRound, Wrench, Wifi, Check, Sparkles, Flame, Zap, ShieldCheck, Trophy, ArrowRight, Lock, Search, HelpCircle, Star } from 'lucide-react';
+import {
+  KeyRound,
+  Wrench,
+  Wifi,
+  Check,
+  Trophy,
+  Home,
+  ShieldCheck,
+  CreditCard,
+  Utensils,
+} from 'lucide-react';
 import { useStudent } from './StudentContext';
 
 export function StudentHero() {
@@ -18,180 +28,173 @@ export function StudentHero() {
   } = useStudent();
 
   const xpPercent = Math.min(100, Math.round((userXP / maxXP) * 100));
-  const remainingXP = maxXP - userXP;
+  const remainingXP = Math.max(0, maxXP - userXP);
 
   return (
-    <div className="bg-white rounded-3xl border-2 border-black/10 p-6 sm:p-8 lg:p-10 shadow-[0_12px_40px_rgba(0,0,0,0.04)] relative overflow-hidden">
-      {/* Subtle interior ambient glow */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#E5FE40]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/3 w-80 h-80 bg-[#F7A3D4]/10 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Main Grid: Left side Title/Actions, Right side 4 Stacked Candy Pills */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10 mb-8">
-        {/* Left Column (7 cols): Hero Typography & Interactive Buttons */}
-        <div className="lg:col-span-7 space-y-5">
-          {/* Top Pill Category Tag */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 border border-black/10 text-slate-800 text-xs font-black tracking-widest uppercase">
-            <span className="text-[#E5FE40] font-black text-sm">✦</span>
-            <span>Resident Dashboard · Suite 204</span>
-          </div>
-
-          {/* Bold Grotesque Headline matching reference design */}
-          <div className="space-y-1">
-            <h1 className="font-sans text-3xl sm:text-4xl lg:text-5xl font-black text-black tracking-tight leading-[1.08]">
-              One suite.
-              <br />
-              One <span className="inline-block bg-[#E5FE40] text-black px-2.5 py-0.5 rounded-xl border border-black/10 rotate-[-1deg]">streak.</span>
-              <br />
-              All green.
-            </h1>
-          </div>
-
-          <p className="text-xs sm:text-sm text-slate-600 max-w-lg font-medium leading-relaxed">
-            Deluxe Balcony Terrace · Bed A · Co-op Roommate: <span className="font-bold text-black">Zara Kapoor</span> (Synced 100%). Curfew shield locks at 22:00 PM. Clear dues and complete daily quests to earn Blossom Gems.
+    <div className="space-y-5">
+      {/* Top Greeting Header Row (matches desktop & mobile mockups) */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#881844]">
+            LEVEL {userLevel} &middot; RESIDENT DASHBOARD &middot; SUITE 204
           </p>
-
-          {/* Reference Image Style Candy Pill Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            {/* 1. Neon Yellow Primary CTA Button */}
-            <button
-              onClick={() => setIsGatePassModalOpen(true)}
-              className="px-6 py-3.5 rounded-full bg-[#E5FE40] hover:bg-[#d8f032] text-black text-xs sm:text-sm font-black tracking-tight transition-all duration-200 border-2 border-black/15 shadow-[0_4px_14px_rgba(229,254,64,0.35)] active:scale-95 cursor-pointer flex items-center gap-2 group"
-            >
-              <KeyRound className="w-4 h-4 stroke-[2.5]" />
-              <span>Fast Travel Pass</span>
-              <span className="font-black text-sm group-hover:rotate-45 transition-transform">✦</span>
-            </button>
-
-            {/* 2. Candy Pink SOS Button */}
-            <button
-              onClick={() => setIsServiceModalOpen(true)}
-              className="px-5 py-3.5 rounded-full bg-[#F7A3D4] hover:bg-[#efa0cf] text-black text-xs sm:text-sm font-black tracking-tight transition-all duration-200 border-2 border-black/15 shadow-sm active:scale-95 cursor-pointer flex items-center gap-2"
-            >
-              <Wrench className="w-4 h-4 stroke-[2.2]" />
-              <span>Room SOS</span>
-              <Lock className="w-3.5 h-3.5 stroke-[2.5]" />
-            </button>
-
-            {/* 3. Candy Sky Blue Wi-Fi Key Button */}
-            <button
-              onClick={handleCopyWifi}
-              className="px-5 py-3.5 rounded-full bg-[#74C5FD] hover:bg-[#68bcf2] text-black text-xs sm:text-sm font-black tracking-tight transition-all duration-200 border-2 border-black/15 shadow-sm active:scale-95 cursor-pointer flex items-center gap-2"
-            >
-              {copiedWifi ? (
-                <>
-                  <Check className="w-4 h-4 text-black stroke-[3]" />
-                  <span>5G Key Copied</span>
-                </>
-              ) : (
-                <>
-                  <Wifi className="w-4 h-4 stroke-[2.5]" />
-                  <span>5G Wi-Fi Key</span>
-                  <Search className="w-3.5 h-3.5 stroke-[2.5]" />
-                </>
-              )}
-            </button>
-          </div>
+          <h1 className="font-sans text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1E141A] tracking-tight leading-tight">
+            One suite. One streak. All green.
+          </h1>
+          <p className="text-xs sm:text-sm text-[#6E5A63] max-w-2xl leading-relaxed">
+            Deluxe Balcony Terrace &middot; Bed A &middot; Co-op Roommate:{' '}
+            <span className="font-semibold text-[#1E141A]">Zara Kapoor</span> (Synced 100%).
+            Curfew shield locks at 22:00 PM. Clear dues and complete daily quests to earn Blossom
+            Gems.
+          </p>
         </div>
 
-        {/* Right Column (5 cols): The 4 Stacked Candy Capsule Pills (Exact Reference Homage) */}
-        <div className="lg:col-span-5 flex flex-col gap-3 py-2 sm:py-4 select-none">
-          {/* Pill 1: Neon Lime Yellow (Tilted slightly counter-clockwise) */}
-          <div
-            onClick={() => setActiveTab('room')}
-            className="transform -rotate-2 hover:rotate-0 hover:scale-[1.03] transition-all duration-200 cursor-pointer bg-[#E5FE40] border-2 border-black/20 rounded-full px-6 py-4 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] group"
+        {/* Clean Action Buttons (Outline Secondary + Solid Burgundy Primary) */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            onClick={() => setIsServiceModalOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FDF2F5] text-[#1E141A] text-xs sm:text-[13px] font-semibold transition-colors border border-[#E6CFD7] shadow-[0_1px_2px_rgba(136,24,68,0.04)] active:scale-98 cursor-pointer inline-flex items-center gap-2"
           >
-            <div className="flex flex-col">
-              <span className="text-[11px] font-black uppercase tracking-wider text-black/70">
-                ചായ · Sanctuary
-              </span>
-              <span className="font-sans text-base sm:text-lg font-black text-black tracking-tight">
-                Suite 204 Base
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center text-black font-black text-2xl group-hover:rotate-90 transition-transform">
-              *
-            </div>
-          </div>
+            <Wrench className="w-3.5 h-3.5 text-[#881844]" />
+            <span>Room SOS</span>
+          </button>
 
-          {/* Pill 2: Vibrant Candy Green (Tilted slightly clockwise) */}
-          <div
-            onClick={() => setActiveTab('attendance')}
-            className="transform rotate-1.5 hover:rotate-0 hover:scale-[1.03] transition-all duration-200 cursor-pointer bg-[#2CD776] border-2 border-black/20 rounded-full px-6 py-4 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] group"
+          <button
+            onClick={handleCopyWifi}
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FDF2F5] text-[#1E141A] text-xs sm:text-[13px] font-semibold transition-colors border border-[#E6CFD7] shadow-[0_1px_2px_rgba(136,24,68,0.04)] active:scale-98 cursor-pointer inline-flex items-center gap-2"
           >
-            <div className="flex flex-col">
-              <span className="text-[11px] font-black uppercase tracking-wider text-black/70">
-                Curfew Active
-              </span>
-              <span className="font-sans text-base sm:text-lg font-black text-black tracking-tight">
-                Know the curfew?
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center text-black font-black text-xl group-hover:scale-110 transition-transform">
-              ?
-            </div>
-          </div>
+            {copiedWifi ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-[#1D7A47]" />
+                <span>5G Key Copied</span>
+              </>
+            ) : (
+              <>
+                <Wifi className="w-3.5 h-3.5 text-[#881844]" />
+                <span>5G Wi-Fi Key</span>
+              </>
+            )}
+          </button>
 
-          {/* Pill 3: Candy Bubblegum Pink (Tilted slightly counter-clockwise) */}
-          <div
-            onClick={() => setActiveTab('fees')}
-            className="transform -rotate-1 hover:rotate-0 hover:scale-[1.03] transition-all duration-200 cursor-pointer bg-[#F7A3D4] border-2 border-black/20 rounded-full px-6 py-4 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] group"
+          <button
+            onClick={() => setIsGatePassModalOpen(true)}
+            className="px-4 py-2.5 rounded-xl bg-[#881844] hover:bg-[#6E1236] text-white text-xs sm:text-[13px] font-semibold transition-colors shadow-[0_2px_8px_rgba(136,24,68,0.22)] active:scale-98 cursor-pointer inline-flex items-center gap-2"
           >
-            <div className="flex flex-col">
-              <span className="text-[11px] font-black uppercase tracking-wider text-black/70">
-                Treasury Settled
-              </span>
-              <span className="font-sans text-base sm:text-lg font-black text-black tracking-tight">
-                Keep dues zero.
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center text-black group-hover:scale-110 transition-transform">
-              <Lock className="w-5 h-5 stroke-[2.5]" />
-            </div>
-          </div>
-
-          {/* Pill 4: Electric Sky Blue (Tilted slightly clockwise) */}
-          <div
-            onClick={() => setActiveTab('mess')}
-            className="transform rotate-2 hover:rotate-0 hover:scale-[1.03] transition-all duration-200 cursor-pointer bg-[#74C5FD] border-2 border-black/20 rounded-full px-6 py-4 flex items-center justify-between shadow-[0_4px_16px_rgba(0,0,0,0.06)] group"
-          >
-            <div className="flex flex-col">
-              <span className="text-[11px] font-black uppercase tracking-wider text-black/70">
-                Dining Hall
-              </span>
-              <span className="font-sans text-base sm:text-lg font-black text-black tracking-tight">
-                Find the feast.
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-full bg-black/10 flex items-center justify-center text-black group-hover:scale-110 transition-transform">
-              <Search className="w-5 h-5 stroke-[2.5]" />
-            </div>
-          </div>
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>Fast Travel Pass</span>
+          </button>
         </div>
       </div>
 
-      {/* Interactive Standing XP Progress Bar */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-black/10 relative z-10">
-        <div className="flex items-center justify-between text-xs font-black mb-2 flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-black font-mono text-xs uppercase flex items-center gap-1.5 bg-[#E5FE40] border border-black/15 px-2.5 py-0.5 rounded-full font-black">
-              <Zap className="w-3.5 h-3.5 fill-black text-black" />
-              Level {userLevel} Resident
-            </span>
-            <span className="text-slate-400 hidden sm:inline">→</span>
-            <span className="text-slate-600 hidden sm:inline font-bold">Next Milestone: Level {userLevel + 1} &quot;Grandmaster Resident&quot;</span>
-          </div>
-          <span className="text-black font-mono text-xs font-black">
-            {userXP.toLocaleString()} / {maxXP.toLocaleString()} XP ({remainingXP} XP to upgrade)
-          </span>
-        </div>
+      {/* Deep Burgundy Resident Progress Card (signature hero card from desktop mockup) */}
+      <div className="rounded-[22px] bg-gradient-to-br from-[#8E1A48] via-[#801640] to-[#6B1034] text-white p-5 sm:p-6 shadow-[0_8px_24px_rgba(136,24,68,0.16)] relative overflow-hidden">
+        {/* Subtle top-right ambient sheen */}
+        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-3xl" />
 
-        {/* Progress Track with Candy Multi-Color Gradient */}
-        <div className="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300">
-          <div
-            className="h-full bg-gradient-to-r from-[#E5FE40] via-[#2CD776] via-[#74C5FD] to-[#F7A3D4] rounded-full transition-all duration-700 shadow-xs"
-            style={{ width: `${xpPercent}%` }}
-          />
+        <div className="relative z-10 space-y-5">
+          {/* Header Row */}
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div>
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white/75">
+                RESIDENT PROGRESS
+              </p>
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+                Level {userLevel} Resident &middot; Suite 204
+              </h2>
+              <p className="text-xs text-white/80 mt-0.5">
+                Next Milestone: Level {userLevel + 1} &ldquo;Grandmaster Resident&rdquo; ({remainingXP}{' '}
+                XP to upgrade)
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#6857B8] text-white text-xs font-semibold shadow-xs self-start">
+              <Trophy className="w-3.5 h-3.5" />
+              <span>{streakDays}d Curfew Streak</span>
+            </div>
+          </div>
+
+          {/* Crisp White XP Progress Bar */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="font-semibold text-white/95">
+                {userXP.toLocaleString()} / {maxXP.toLocaleString()} XP
+              </span>
+              <span className="font-bold text-white">{xpPercent}%</span>
+            </div>
+            <div className="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-white rounded-full transition-all duration-700"
+                style={{ width: `${xpPercent}%` }}
+              />
+            </div>
+          </div>
+
+          {/* 4 Quick Jump Pill Cards (preserving all 4 existing shortcuts cleanly) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('room')}
+              className="text-left px-3.5 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 border border-white/15 transition-colors cursor-pointer flex items-center gap-2.5"
+            >
+              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                <Home className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-white/75 truncate">
+                  Sanctuary
+                </p>
+                <p className="text-xs font-semibold text-white truncate">Suite 204 Base</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('attendance')}
+              className="text-left px-3.5 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 border border-white/15 transition-colors cursor-pointer flex items-center gap-2.5"
+            >
+              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-white/75 truncate">
+                  Curfew Active
+                </p>
+                <p className="text-xs font-semibold text-white truncate">Know the curfew?</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('fees')}
+              className="text-left px-3.5 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 border border-white/15 transition-colors cursor-pointer flex items-center gap-2.5"
+            >
+              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                <CreditCard className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-white/75 truncate">
+                  Treasury Settled
+                </p>
+                <p className="text-xs font-semibold text-white truncate">Keep dues zero.</p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('mess')}
+              className="text-left px-3.5 py-2.5 rounded-xl bg-white/14 hover:bg-white/22 border border-white/15 transition-colors cursor-pointer flex items-center gap-2.5"
+            >
+              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
+                <Utensils className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-white/75 truncate">
+                  Dining Hall
+                </p>
+                <p className="text-xs font-semibold text-white truncate">Find the feast.</p>
+              </div>
+            </button>
+          </div>
         </div>
       </div>
     </div>

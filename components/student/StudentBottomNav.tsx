@@ -30,7 +30,7 @@ export function StudentBottomNav() {
   return (
     <nav
       aria-label="Mobile Resident Navigation"
-      className="md:hidden fixed bottom-3 left-4 right-4 z-40 bg-white/95 backdrop-blur-2xl border-2 border-black/10 shadow-[0_8px_30px_rgba(0,0,0,0.12)] rounded-full px-2 py-1.5"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#EEDDE3] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <div className="flex items-center justify-around max-w-md mx-auto">
         {navItems.map((item) => {
@@ -41,19 +41,23 @@ export function StudentBottomNav() {
             <button
               key={item.id}
               onClick={() => handleSelect(item.id)}
-              className="flex flex-col items-center justify-center py-1 px-2.5 rounded-full transition-all duration-200 active:scale-90 cursor-pointer select-none"
+              className="flex flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors duration-150 active:scale-95 cursor-pointer select-none min-w-[48px]"
             >
               <div
-                className={`w-9 h-8 rounded-full flex items-center justify-center transition-all ${
+                className={`w-8 h-7 rounded-lg flex items-center justify-center transition-colors ${
                   isActive
-                    ? 'bg-black text-[#E5FE40] shadow-sm scale-105'
-                    : 'bg-transparent text-slate-500 hover:text-black'
+                    ? 'bg-[#FDF2F5] text-[#881844]'
+                    : 'bg-transparent text-[#7A6670] hover:text-[#1E141A]'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'stroke-[2.5]' : 'stroke-[1.8]'}`} />
+                <Icon className={`w-[18px] h-[18px] ${isActive ? 'stroke-[2.3]' : 'stroke-[1.8]'}`} />
               </div>
 
-              <span className={`text-[10px] tracking-tight mt-0.5 ${isActive ? 'font-black text-black' : 'font-semibold text-slate-500'}`}>
+              <span
+                className={`text-[10px] tracking-tight mt-0.5 ${
+                  isActive ? 'font-bold text-[#881844]' : 'font-medium text-[#7A6670]'
+                }`}
+              >
                 {item.label}
               </span>
             </button>

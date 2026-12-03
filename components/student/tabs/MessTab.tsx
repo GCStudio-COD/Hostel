@@ -1,39 +1,40 @@
 'use client';
 
 import React from 'react';
-import { Utensils, Sparkles, CheckCircle2, Zap } from 'lucide-react';
+import { Sparkles, CheckCircle2, Zap } from 'lucide-react';
 
 export function MessTab() {
   return (
     <div className="space-y-6">
-      <div className="bg-white/80 backdrop-blur-xl rounded-3xl border border-white/80 p-6 sm:p-8 md:p-10 shadow-[0_8px_30px_rgba(31,38,135,0.05)]">
-        <div className="mb-6 pb-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-[22px] border border-[#EEDDE3] p-5 sm:p-7 shadow-[0_1px_3px_rgba(136,24,68,0.04)]">
+        <div className="mb-6 pb-5 border-b border-[#F4E8EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200/70 px-3 py-1 rounded-full inline-flex items-center gap-1.5 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#9A5B13] bg-[#FDF3E3] border border-[#F6DFB8] px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
               Tavern Nutrition &amp; Menus
             </span>
-            <h2 className="font-sans text-2xl sm:text-3xl text-slate-900 font-extrabold mt-2">
+            <h2 className="font-sans text-xl sm:text-2xl text-[#1E141A] font-bold mt-2">
               The Grand Dining Hall Daily Feast
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 font-medium">
-              Prepared daily with fresh organic farm produce, cold-pressed smoothies &amp; wholesome energy perks.
+            <p className="text-xs sm:text-sm text-[#6E5A63] mt-1">
+              Prepared daily with fresh organic farm produce, cold-pressed smoothies &amp; wholesome
+              energy perks.
             </p>
           </div>
-          <span className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 self-start sm:self-auto flex items-center gap-1.5 shadow-2xs font-mono">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+          <span className="px-3.5 py-1.5 rounded-full bg-[#E5F7EC] text-[#1D7A47] text-xs font-semibold border border-[#C5EBD4] self-start sm:self-auto inline-flex items-center gap-1.5 font-mono">
+            <CheckCircle2 className="w-3.5 h-3.5" />
             <span>FSSAI Grade A+ Certified</span>
           </span>
         </div>
 
-        {/* 4 Daily Meals in Clean Frosted Cards */}
+        {/* 4 Daily Meals in Soft Rose Sub-Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
               meal: 'Morning Focus Feast',
               time: '07:30 – 10:00',
               buff: '+20 Focus',
-              badge: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+              badge: 'bg-white text-[#881844] border-[#EEDDE3]',
               menu: [
                 'Steamed Rava Idli & Crisp Medu Vada',
                 'Oatmeal Porridge with Wild Berries & Chia',
@@ -45,7 +46,7 @@ export function MessTab() {
               meal: 'High-Stamina Lunch',
               time: '12:30 – 14:30',
               buff: '+40 Stamina',
-              badge: 'bg-amber-50 text-amber-700 border-amber-200',
+              badge: 'bg-[#FDF3E3] text-[#9A5B13] border-[#F6DFB8]',
               menu: [
                 'Steamed Royal Basmati & Dal Tadka',
                 'Paneer Makhani & Seasonal Veg Korma',
@@ -57,7 +58,7 @@ export function MessTab() {
               meal: 'Tavern Tea & Snacks',
               time: '17:00 – 18:30',
               buff: '+30 Agility',
-              badge: 'bg-purple-50 text-purple-700 border-purple-200',
+              badge: 'bg-[#EFE9FD] text-[#5B3FD3] border-[#DFD4FA]',
               menu: [
                 'Hot Ginger Masala Chai & Peach Iced Tea',
                 'Corn Cheese Balls & Baked Veg Puffs',
@@ -69,7 +70,7 @@ export function MessTab() {
               meal: 'Evening Banquet & Sweets',
               time: '19:30 – 21:30',
               buff: '+50 HP Recovery',
-              badge: 'bg-pink-50 text-pink-700 border-pink-200',
+              badge: 'bg-[#E5F7EC] text-[#1D7A47] border-[#C5EBD4]',
               menu: [
                 'Hyderabadi Veg Dum Biryani / Coastal Curry',
                 'Tawa Rotis, Yellow Moong Dal & Raita',
@@ -80,33 +81,35 @@ export function MessTab() {
           ].map((mealItem, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-2xl bg-slate-50/70 border border-slate-200/70 flex flex-col justify-between hover:border-slate-300 transition-colors shadow-2xs"
+              className="p-5 rounded-2xl bg-[#FDF2F5] border border-[#F3E2E8] flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border ${mealItem.badge}`}>
+                <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+                  <span
+                    className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border ${mealItem.badge}`}
+                  >
                     {mealItem.time}
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 flex items-center gap-1 shadow-2xs">
-                    <Zap className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
+                  <span className="text-[10px] font-mono font-semibold text-[#5B3FD3] bg-[#EFE9FD] px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                    <Zap className="w-2.5 h-2.5" />
                     {mealItem.buff}
                   </span>
                 </div>
-                <h3 className="font-sans text-base text-slate-900 font-bold mb-3">
+                <h3 className="font-sans text-base text-[#1E141A] font-bold mb-3">
                   {mealItem.meal}
                 </h3>
-                <ul className="space-y-2 text-xs text-slate-600 font-medium">
+                <ul className="space-y-2 text-xs text-[#6E5A63]">
                   {mealItem.menu.map((dish, dIdx) => (
                     <li key={dIdx} className="flex items-start gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#881844] mt-1.5 shrink-0" />
                       <span className="leading-relaxed">{dish}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 text-[10px] text-emerald-700 font-mono font-bold flex items-center justify-between">
+              <div className="mt-4 pt-3 border-t border-[#EEDDE3] text-[10px] text-[#1D7A47] font-mono font-semibold flex items-center justify-between">
                 <span>Inspected Fresh</span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
             </div>
           ))}
