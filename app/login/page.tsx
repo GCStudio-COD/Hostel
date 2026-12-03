@@ -150,7 +150,7 @@ export default function LoginPage() {
     try {
       const res = await api.verifyOtp(sessionId, fullPhone, enteredCode);
       const profile = {
-        name: res.resident?.name || 'Saltmere Resident',
+        name: res.resident?.name || 'NookLiving Resident',
         roomNumber: res.resident?.roomNumber || 'Resident',
       };
       setResidentProfile(profile);
@@ -177,35 +177,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-linen font-roboto text-primary flex flex-col justify-between selection:bg-primary selection:text-white">
+    <div className="min-h-screen bg-[#FAF5F7] font-sans text-[#1E141A] flex flex-col justify-between selection:bg-[#ba396a] selection:text-white relative overflow-hidden">
+      {/* Subtle Brand Ambient Glow */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-[#ba396a]/10 blur-3xl" />
+        <div className="absolute -bottom-32 -right-24 w-96 h-96 rounded-full bg-[#816AB0]/12 blur-3xl" />
+      </div>
+
       {/* ========================================================================= */}
-      {/* 1. TOP EDITORIAL BRAND HEADER                                             */}
+      {/* 1. TOP BRAND HEADER                                                       */}
       {/* ========================================================================= */}
-      <header className="w-full bg-linen border-b border-primary/10 py-4 px-4 sm:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5 select-none">
-            <div className="relative w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center">
-              <Image
-                src="/logo.png"
-                alt="Saltmere Logo"
-                width={32}
-                height={32}
-                className="w-full h-full object-contain"
-                priority
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-luxury text-xl font-medium tracking-tight text-primary leading-none">
-                Saltmere
-              </span>
-              <span className="text-[9px] uppercase tracking-widest font-semibold text-primary/60 -mt-0.5">
-                Hostel &amp; Residence
-              </span>
-            </div>
+      <header className="w-full bg-white/90 backdrop-blur-md border-b border-[#EEDDE3] py-3 px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center select-none">
+            <Image
+              src="/logo.png"
+              alt="NookLiving"
+              width={160}
+              height={50}
+              className="h-9 sm:h-11 w-auto object-contain"
+              priority
+            />
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-primary/70 bg-primary/5 border border-primary/10 px-3 py-1 rounded-full select-none">
+            <span className="inline-flex items-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#ba396a] bg-[#ba396a]/8 border border-[#ba396a]/20 px-3 py-1 rounded-full select-none">
               Resident Access Portal
             </span>
           </div>
@@ -216,37 +212,37 @@ export default function LoginPage() {
       {/* 2. AUTHENTICATION CARD WORKSPACE                                          */}
       {/* ========================================================================= */}
       <main className="flex-1 flex items-center justify-center py-10 sm:py-14 px-4 sm:px-6">
-        <div className="w-full max-w-md bg-card rounded-[32px] sm:rounded-[38px] p-6 sm:p-9 shadow-xl border border-primary/15 relative overflow-hidden">
-          {/* Subtle top ambient decorative stripe */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#25D366] via-primary to-sand" />
+        <div className="w-full max-w-md bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 shadow-[0_14px_40px_rgba(186,57,106,0.09)] border border-[#EEDDE3] relative overflow-hidden">
+          {/* Top Brand Accent Stripe (#ba396a -> #816AB0) */}
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#ba396a] to-[#816AB0]" />
 
           {/* ================= STEP 1: ENTER MOBILE NUMBER ================= */}
           {step === 'PHONE' && (
             <div className="space-y-6">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold tracking-wider uppercase">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#128C7E]" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#816AB0]/12 border border-[#816AB0]/25 text-[#816AB0] text-[10px] font-semibold tracking-wider uppercase">
+                  <MessageSquare className="w-3.5 h-3.5" />
                   <span>WhatsApp OTP Login</span>
                 </div>
-                <h1 className="font-luxury text-3xl sm:text-4xl font-normal text-primary tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E141A] tracking-tight">
                   Resident Portal Login
                 </h1>
-                <p className="text-xs sm:text-sm text-primary/70 leading-relaxed font-normal">
-                  Enter your WhatsApp mobile number and we&apos;ll send a 6-digit One-Time
-                  Password directly to your WhatsApp.
+                <p className="text-xs sm:text-sm text-[#6E5A63] leading-relaxed">
+                  Enter your registered NookLiving WhatsApp number and we&apos;ll send a 6-digit
+                  One-Time Password directly to your WhatsApp.
                 </p>
               </div>
 
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-primary/70 mb-1.5">
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E5A63] mb-1.5">
                     WhatsApp Mobile Number
                   </label>
-                  <div className="flex items-center rounded-2xl bg-white border border-primary/20 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all overflow-hidden shadow-2xs">
+                  <div className="flex items-center rounded-2xl bg-[#FAF5F7] border border-[#EEDDE3] focus-within:bg-white focus-within:border-[#ba396a] focus-within:ring-2 focus-within:ring-[#ba396a]/15 transition-all overflow-hidden">
                     <select
                       value={countryCode}
                       onChange={(e) => setCountryCode(e.target.value)}
-                      className="bg-transparent pl-3 pr-2 py-3 text-xs font-semibold text-primary border-r border-primary/15 focus:outline-none cursor-pointer"
+                      className="bg-transparent pl-3 pr-2 py-3 text-xs font-semibold text-[#1E141A] border-r border-[#EEDDE3] focus:outline-none cursor-pointer"
                     >
                       <option value="+91">🇮🇳 +91 (IN)</option>
                       <option value="+1">🇺🇸 +1 (US)</option>
@@ -265,14 +261,14 @@ export default function LoginPage() {
                       }}
                       placeholder="98765 43210"
                       maxLength={14}
-                      className="w-full px-3.5 py-3 text-sm text-primary placeholder:text-stone-400 focus:outline-none font-mono"
+                      className="w-full px-3.5 py-3 text-sm text-[#1E141A] placeholder:text-[#9D8792] focus:outline-none font-mono bg-transparent"
                     />
                   </div>
                 </div>
 
                 {errorMessage && (
-                  <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FDF2F5] border border-[#ba396a]/30 text-[#9f2554] text-xs font-medium">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#ba396a]" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
@@ -280,7 +276,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-full bg-[#128C7E] hover:bg-[#0e7367] disabled:opacity-60 text-white font-medium text-xs sm:text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ba396a] to-[#816AB0] hover:opacity-95 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm tracking-wide transition-all shadow-[0_6px_18px_rgba(186,57,106,0.28)] active:scale-98 cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -297,8 +293,8 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <div className="pt-2 border-t border-primary/10 text-center">
-                <p className="text-[11px] text-primary/60 leading-relaxed font-normal">
+              <div className="pt-3 border-t border-[#F4E8EC] text-center">
+                <p className="text-[11px] text-[#6E5A63] leading-relaxed">
                   Your 6-digit verification code will arrive directly in WhatsApp within seconds.
                 </p>
               </div>
@@ -309,16 +305,16 @@ export default function LoginPage() {
           {step === 'OTP' && (
             <div className="space-y-6">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold tracking-wider uppercase">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ba396a]/10 border border-[#ba396a]/25 text-[#ba396a] text-[10px] font-semibold tracking-wider uppercase">
+                  <ShieldCheck className="w-3.5 h-3.5" />
                   <span>OTP Sent via WhatsApp</span>
                 </div>
-                <h1 className="font-luxury text-3xl sm:text-4xl font-normal text-primary tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1E141A] tracking-tight">
                   Enter 6-Digit Code
                 </h1>
-                <p className="text-xs sm:text-sm text-primary/70 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#6E5A63] leading-relaxed">
                   We sent a 6-digit verification code on WhatsApp to{' '}
-                  <strong className="text-primary font-mono">{getFullPhone()}</strong>.
+                  <strong className="text-[#1E141A] font-mono">{getFullPhone()}</strong>.
                 </p>
                 <button
                   type="button"
@@ -326,7 +322,7 @@ export default function LoginPage() {
                     setStep('PHONE');
                     setErrorMessage(null);
                   }}
-                  className="text-xs text-primary font-medium underline underline-offset-2 hover:opacity-75 transition-opacity cursor-pointer inline-block"
+                  className="text-xs text-[#816AB0] font-semibold underline underline-offset-2 hover:text-[#ba396a] transition-colors cursor-pointer inline-block"
                 >
                   Edit phone number
                 </button>
@@ -349,15 +345,15 @@ export default function LoginPage() {
                         onChange={(e) => handleOtpChange(idx, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                         onPaste={handleOtpPaste}
-                        className="w-11 sm:w-13 h-13 sm:h-14 text-center font-mono text-xl sm:text-2xl font-bold bg-white border border-primary/25 rounded-2xl focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all shadow-2xs text-primary"
+                        className="w-11 sm:w-13 h-13 sm:h-14 text-center font-mono text-xl sm:text-2xl font-bold bg-[#FAF5F7] border border-[#EEDDE3] rounded-2xl focus:bg-white focus:border-[#ba396a] focus:ring-2 focus:ring-[#ba396a]/20 focus:outline-none transition-all text-[#1E141A]"
                       />
                     ))}
                   </div>
                 </div>
 
                 {errorMessage && (
-                  <div className="flex items-start gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 p-3 rounded-xl bg-[#FDF2F5] border border-[#ba396a]/30 text-[#9f2554] text-xs font-medium">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#ba396a]" />
                     <span>{errorMessage}</span>
                   </div>
                 )}
@@ -365,7 +361,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3.5 rounded-full bg-primary hover:bg-primary-dark disabled:opacity-60 text-white font-medium text-xs sm:text-sm tracking-wide transition-all shadow-md active:scale-98 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ba396a] to-[#816AB0] hover:opacity-95 disabled:opacity-60 text-white font-semibold text-xs sm:text-sm tracking-wide transition-all shadow-[0_6px_18px_rgba(186,57,106,0.28)] active:scale-98 cursor-pointer flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -381,18 +377,18 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              <div className="text-center pt-1 border-t border-primary/10">
+              <div className="text-center pt-3 border-t border-[#F4E8EC]">
                 {countdown > 0 ? (
-                  <p className="text-xs text-primary/60">
+                  <p className="text-xs text-[#6E5A63]">
                     Resend WhatsApp OTP in{' '}
-                    <span className="font-mono font-semibold text-primary">{countdown}s</span>
+                    <span className="font-mono font-semibold text-[#ba396a]">{countdown}s</span>
                   </p>
                 ) : (
                   <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleSendOtp()}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#128C7E] hover:underline cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#816AB0] hover:text-[#ba396a] hover:underline cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     <span>Resend OTP on WhatsApp</span>
@@ -405,28 +401,28 @@ export default function LoginPage() {
           {/* ================= STEP 3: SUCCESS STATE ================= */}
           {step === 'SUCCESS' && (
             <div className="py-8 text-center space-y-4 animate-fadeIn">
-              <div className="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#ba396a] to-[#816AB0] text-white flex items-center justify-center mx-auto shadow-md">
                 <Check className="w-8 h-8" />
               </div>
 
               <div className="space-y-1">
-                <span className="text-[10px] uppercase tracking-widest font-semibold text-emerald-800">
+                <span className="text-[10px] uppercase tracking-widest font-semibold text-[#816AB0]">
                   WhatsApp Verification Complete
                 </span>
-                <h2 className="font-luxury text-3xl font-normal text-primary">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1E141A]">
                   Welcome Back, {residentProfile?.name || 'Resident'}
                 </h2>
-                <p className="text-xs sm:text-sm text-primary/70 max-w-xs mx-auto">
+                <p className="text-xs sm:text-sm text-[#6E5A63] max-w-xs mx-auto">
                   Assigned Room:{' '}
-                  <strong className="text-primary font-semibold">
+                  <strong className="text-[#ba396a] font-semibold">
                     {residentProfile?.roomNumber || 'Resident'}
                   </strong>
                 </p>
               </div>
 
-              <div className="flex items-center justify-center gap-2 pt-2 text-xs text-primary/60">
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                <span>Redirecting to your Resident Portal workspace...</span>
+              <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[#6E5A63]">
+                <Loader2 className="w-4 h-4 animate-spin text-[#ba396a]" />
+                <span>Redirecting to your NookLiving Resident Portal...</span>
               </div>
             </div>
           )}
@@ -436,10 +432,10 @@ export default function LoginPage() {
       {/* ========================================================================= */}
       {/* 3. FOOTER LEGAL & DESK NOTE                                               */}
       {/* ========================================================================= */}
-      <footer className="w-full py-4 text-center text-xs text-primary/60 border-t border-primary/10">
+      <footer className="w-full py-4 text-center text-xs text-[#6E5A63] border-t border-[#EEDDE3] bg-white/60">
         <p>
-          &copy; 2026 Saltmere Hostel &amp; Co-Living Residence. Verified via Official Meta WhatsApp
-          Cloud API.
+          &copy; 2026 NookLiving Hostel &amp; Co-Living Residence. Verified via Official Meta
+          WhatsApp Cloud API.
         </p>
       </footer>
     </div>

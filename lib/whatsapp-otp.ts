@@ -745,7 +745,7 @@ export async function sendWhatsAppOtpMessage(
 
   // Fallback when no template name is configured yet: direct text message
   const bodyText = [
-    'Saltmere Resident Portal',
+    'NookLiving Resident Portal',
     '',
     `Your login OTP is: *${otp}*`,
     '',
@@ -763,7 +763,7 @@ export async function sendWhatsAppOtpMessage(
  * Builds the wa.me deep link that opens WhatsApp with a pre-filled verification message.
  */
 export function buildWhatsAppVerifyUrl(businessPhoneDigits: string, challengeCode: string): string {
-  const prefilledText = `Verify Saltmere Login: ${challengeCode}`;
+  const prefilledText = `Verify NookLiving Login: ${challengeCode}`;
   return `https://wa.me/${businessPhoneDigits}?text=${encodeURIComponent(prefilledText)}`;
 }
 

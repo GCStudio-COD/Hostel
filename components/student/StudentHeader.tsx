@@ -39,14 +39,14 @@ export function StudentHeader() {
               onClick={() => setActiveTab('overview')}
               className="flex items-center gap-2.5 group select-none no-underline cursor-pointer"
             >
-              {/* Desktop burgundy logo mark */}
-              <div className="hidden sm:flex relative w-9 h-9 rounded-xl overflow-hidden bg-[#881844] p-1.5 items-center justify-center shadow-2xs group-hover:bg-[#6E1236] transition-colors">
+              {/* Desktop full-color NookLiving wordmark logo */}
+              <div className="hidden sm:flex items-center">
                 <Image
                   src="/logo.png"
-                  alt="Saltmere Logo"
-                  width={36}
-                  height={36}
-                  className="w-full h-full object-contain brightness-0 invert"
+                  alt="NookLiving Logo"
+                  width={136}
+                  height={42}
+                  className="h-8 w-auto object-contain"
                   priority
                 />
               </div>
@@ -61,8 +61,8 @@ export function StudentHeader() {
 
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-sans text-base sm:text-lg font-bold tracking-tight text-[#1E141A] leading-tight truncate">
-                    Saltmere
+                  <span className="sm:hidden font-sans text-base font-bold tracking-tight text-[#1E141A] leading-tight truncate">
+                    NookLiving
                   </span>
                   <span className="hidden sm:inline-flex text-[10px] font-mono font-bold uppercase tracking-wider text-[#881844] bg-[#FDF2F5] border border-[#EEDDE3] px-2 py-0.5 rounded-full">
                     LVL {userLevel}

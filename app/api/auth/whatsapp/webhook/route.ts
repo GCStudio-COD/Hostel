@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
           if (match.outcome === 'EXPIRED') {
             await sendWhatsAppTextMessage(
               senderPhone,
-              'Your Saltmere login request has expired. Please go back to the Resident Portal login page and request a new WhatsApp code.',
+              'Your NookLiving login request has expired. Please go back to the Resident Portal login page and request a new WhatsApp code.',
               configResult.config
             );
             continue;
@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
           if (match.outcome === 'PHONE_MISMATCH') {
             await sendWhatsAppTextMessage(
               senderPhone,
-              `Phone number mismatch: please enter this WhatsApp number (+${match.senderPhone}) on the Saltmere Resident Portal login page and try again.`,
+              `Phone number mismatch: please enter this WhatsApp number (+${match.senderPhone}) on the NookLiving Resident Portal login page and try again.`,
               configResult.config
             );
             continue;
@@ -133,7 +133,7 @@ export async function POST(request: NextRequest) {
           // Valid match: generate 6-digit OTP and reply inside the free 24-hour service window
           const otp = issueOtpForSession(match.session);
           const replyText = [
-            'Saltmere Resident Portal',
+            'NookLiving Resident Portal',
             '',
             `Your login OTP is: *${otp}*`,
             '',
